@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0620">
 <link rel="manifest" href="manifest.json">
 <title>Code Galaxy</title>
-<meta name="claude:search" content="Code Galaxy is a cinematic space-themed learning game with seventeen missions including a 3D parts lab with twelve spinnable computer parts, a build-a-PC assembly game and a boss battle, plus computer basics, binary, logic gates, ASCII, networks, web, data structures, operating systems, databases and circuits, with three difficulty levels and coin rewards. Players earn stars and ranks from Rookie to Legend. Neon colours, glowing bulbs and a mission board; made for kids from age 5 and school students.">
+<meta name="claude:search" content="Code Galaxy is a cinematic space-themed learning game with seventeen missions including a 3D parts lab with twelve spinnable computer parts, a build-a-PC assembly game and a boss battle, plus computer basics, binary, logic gates, ASCII, networks, web, data structures, operating systems, databases and circuits, with three difficulty levels, power-ups, shop, daily challenge, badges, study codex and coin rewards. Players earn stars and ranks from Rookie to Legend. Neon colours, glowing bulbs and a mission board; made for kids from age 5 and school students.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -16,45 +16,61 @@
   --fd:'Orbitron','Trebuchet MS',system-ui,sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
 }
+[data-theme="matrix"]{--bg1:#031208;--bg2:#0a2e18;--cy:#00ff88;--mg:#39ff14;--li:#b6ff3c;--am:#ffe600;--mu:#84c99e}
+[data-theme="solar"]{--bg1:#1a070b;--bg2:#47141e;--cy:#ffae33;--mg:#ff4d6d;--li:#ffe14d;--am:#ff9f1c;--mu:#e0a3a8}
+[data-theme="arctic"]{--bg1:#061424;--bg2:#103559;--cy:#66f0ff;--mg:#7b9eff;--li:#70ffcb;--am:#ffd166;--mu:#9ec7e6}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;min-height:100%}
 body{background:radial-gradient(120% 70% at 50% 0%,var(--bg2),var(--bg1) 70%) fixed;color:var(--ink);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
-  display:flex;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  display:flex;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .4s}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
 #stars{position:fixed;inset:0;pointer-events:none;z-index:0}
 #stars i{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
 @keyframes tw{50%{opacity:.15}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf{position:absolute;width:9px;height:9px;border-radius:2px;animation:fall 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(540deg)}}
+.flt{position:fixed;left:50%;top:42%;transform:translate(-50%,0);font:900 1.4rem var(--fd);color:var(--am);text-shadow:0 0 14px rgba(255,194,51,.8);pointer-events:none;z-index:60;animation:fltup 1s ease-out forwards}
+@keyframes fltup{0%{opacity:1;transform:translate(-50%,0) scale(.8)}40%{transform:translate(-50%,-28px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-68px) scale(1)}}
 .app{position:relative;z-index:1;width:100%;max-width:520px;min-height:100vh}
-.scr{display:none;flex-direction:column;gap:14px;padding:18px 16px 30px}
-.scr.on{display:flex;animation:enter .6s cubic-bezier(.2,.8,.2,1)}
-@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.scr{display:none;flex-direction:column;gap:14px;padding:18px 16px 34px}
+.scr.on{display:flex;animation:enter .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(12px) scale(.98)}}
 .hidden{display:none!important}
-h1,h2{font-family:var(--fd);margin:0;font-weight:900;letter-spacing:.02em}
+h1,h2,h3{font-family:var(--fd);margin:0;font-weight:900;letter-spacing:.02em}
 p{margin:0;line-height:1.35}
 .mu{color:var(--mu)}
-.btn{width:100%;padding:14px;border-radius:18px;font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--cy),#4b7bff);color:#06133a;box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 22px rgba(25,227,255,.35)}
+.btn{width:100%;padding:14px;border-radius:18px;font-size:1.15rem;font-weight:800;background:linear-gradient(135deg,var(--cy),#4b7bff);color:#06133a;box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 22px rgba(25,227,255,.35);transition:transform .1s}
 .btn:active{transform:translateY(3px)}
 .btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35);border:1px solid var(--edge)}
 .btn.pink{background:linear-gradient(135deg,var(--mg),#8a4bff);color:#fff}
-.pill{background:var(--card);border:1px solid var(--edge);border-radius:999px;padding:5px 14px;font-weight:700}
+.btn.gold{background:linear-gradient(135deg,var(--am),#ff7a59);color:#2b1500}
+.btn.sm{padding:8px 14px;font-size:.92rem;border-radius:12px;width:auto;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.pill{background:var(--card);border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.92rem}
+.pill.act{background:var(--cy);color:#06133a;border-color:var(--cy)}
 /* splash */
 #splash{min-height:100vh;justify-content:center;align-items:center;text-align:center;gap:18px}
-.planet{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffd9ff,var(--mg) 35%,#5b1bb0 75%,#1b0a4d);box-shadow:0 0 60px rgba(255,61,242,.55);position:relative;animation:float 5s ease-in-out infinite}
-.planet::after{content:"";position:absolute;left:-30%;right:-30%;top:42%;height:16%;border:4px solid var(--cy);border-radius:50%;transform:rotate(-14deg);box-shadow:0 0 16px var(--cy)}
-@keyframes float{50%{transform:translateY(-12px)}}
-#splash h1{font-size:2.7rem;line-height:1;text-shadow:0 0 24px var(--cy);animation:glowin 1.6s ease-out}
-@keyframes glowin{from{letter-spacing:.4em;opacity:0}}
-.tap{font-family:var(--fd);font-size:.95rem;color:var(--am);animation:blink 1.4s infinite}
-@keyframes blink{50%{opacity:.3}}
+#splash h1{font-size:2.7rem;line-height:1;text-shadow:0 0 24px var(--cy);animation:glowin 1.4s ease-out}
+@keyframes glowin{from{letter-spacing:.35em;opacity:0}}
 /* home */
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hd h2{font-size:1.5rem}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hd h2{font-size:1.4rem}
 .rank{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:12px 14px}
+.rank-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .rank b{font-family:var(--fd);font-size:1rem}
 .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--li),var(--cy));border-radius:99px;transition:width .4s}
+/* quick dock */
+.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dtab{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:.8rem;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.dtab:active{transform:translateY(2px)}
+.dtab .ic{font-size:1.45rem;line-height:1.1}
+.dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
 #board{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{text-align:center;background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:14px 8px 12px;box-shadow:0 6px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:4px}
 .tile:active{transform:translateY(3px)}
@@ -64,16 +80,23 @@ p{margin:0;line-height:1.35}
 .tag{font-size:.75rem;font-weight:800;background:var(--am);color:#3a2a00;border-radius:99px;padding:0 9px}
 /* brief */
 #brief{min-height:100vh;justify-content:center;align-items:center;text-align:center}
-#brief .pl{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:4.5rem;box-shadow:0 0 50px var(--g),inset -16px -16px 28px rgba(0,0,0,.35);animation:float 5s ease-in-out infinite}
-#brief h2{font-size:1.8rem}
+#brief .pl{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:4.2rem;box-shadow:0 0 50px var(--g),inset -16px -16px 28px rgba(0,0,0,.35);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+#brief h2{font-size:1.75rem}
 /* play */
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.qcard{background:var(--card);border:1px solid var(--edge);border-radius:24px;padding:16px 12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
-.qcard .big{font-size:3.6rem;line-height:1.1}
-.qcard .name{font-family:var(--fd);font-size:1.3rem;margin-top:2px}
-.qcard .name.num{font-size:3.6rem;color:var(--mg);text-shadow:0 0 20px var(--mg)}
-.qcard .q{font-size:1.25rem;font-weight:700;margin-top:6px}
-.tip{color:var(--am);font-size:.95rem;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qcard{background:var(--card);border:1px solid var(--edge);border-radius:24px;padding:16px 12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3);position:relative}
+.qcard.shielded{border-color:var(--cy);box-shadow:0 0 24px rgba(25,227,255,.45)}
+.qcard .big{font-size:3.4rem;line-height:1.1}
+.qcard .name{font-family:var(--fd);font-size:1.25rem;margin-top:2px}
+.qcard .name.num{font-size:3.4rem;color:var(--mg);text-shadow:0 0 20px var(--mg)}
+.qcard .q{font-size:1.2rem;font-weight:700;margin-top:6px}
+.tip{color:var(--am);font-size:.92rem;font-weight:700}
+.pbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pbtn{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:6px 11px;font-size:.86rem;font-weight:800;display:flex;align-items:center;gap:5px;box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.pbtn:active{transform:translateY(2px)}
+.pbtn:disabled{opacity:.35;pointer-events:none}
+.pbtn.on{border-color:var(--cy);background:rgba(25,227,255,.18);box-shadow:0 0 12px rgba(25,227,255,.4)}
 .row{display:flex;justify-content:center;gap:clamp(3px,1.4vw,10px);margin:6px 0}
 .cell{display:flex;flex-direction:column;align-items:center;gap:4px}
 .lab{font-family:var(--fd);font-size:.75rem;color:var(--mu);min-height:1em}
@@ -89,18 +112,19 @@ button.orb:active{transform:scale(.92)}
 .live{min-height:1.4em;font-weight:700;color:var(--cy)}
 .opts{display:grid;gap:10px;grid-template-columns:1fr}
 .opts.two{grid-template-columns:1fr 1fr}
-.opt{padding:13px 10px;border-radius:16px;font-size:1.15rem;font-weight:800;background:var(--card);border:1px solid var(--edge);box-shadow:0 5px 0 rgba(0,0,0,.3);line-height:1.2}
+.opt{padding:13px 10px;border-radius:16px;font-size:1.12rem;font-weight:800;background:var(--card);border:1px solid var(--edge);box-shadow:0 5px 0 rgba(0,0,0,.3);line-height:1.2}
 .opt:active{transform:translateY(3px)}
 .opt.right{background:var(--good);color:#032a1a;border-color:var(--good)}
 .opt.wrong{background:var(--bad);color:#fff;opacity:.6}
-.msg{text-align:center;min-height:3.3em;font-size:1.08rem;font-weight:700}
+.opt.elim{opacity:.2;text-decoration:line-through;pointer-events:none}
+.msg{text-align:center;min-height:3em;font-size:1.05rem;font-weight:700}
 .msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 /* done */
 #done{min-height:100vh;justify-content:center;text-align:center}
-#done h1{font-size:2.2rem}
-.stars3{font-size:3.4rem;letter-spacing:6px}
+#done h1{font-size:2.1rem}
+.stars3{font-size:3.3rem;letter-spacing:6px}
 .stars3 span{display:inline-block;opacity:0;animation:pop .6s forwards}
 .stars3 span.off{filter:grayscale(1) brightness(.5)}
 @keyframes pop{0%{opacity:0;transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4)}100%{opacity:1;transform:scale(1)}}
@@ -108,6 +132,20 @@ button.orb:active{transform:scale(.92)}
 .pcb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .slot{border:2px dashed var(--edge);border-radius:12px;padding:8px 2px;font-size:.72rem;font-weight:700;color:var(--mu);min-height:58px;display:grid;place-items:center;transition:all .3s}
 .slot.fl{border:2px solid var(--li);color:var(--ink);font-size:1.8rem;box-shadow:0 0 14px rgba(182,255,60,.5)}
+/* shop, badges, codex cards */
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel .info{display:flex;align-items:center;gap:10px;text-align:left}
+.panel .ic{font-size:1.9rem;min-width:36px;text-align:center}
+.panel b{display:block;font-family:var(--fd);font-size:.92rem}
+.panel small{color:var(--mu);font-size:.86rem;line-height:1.25;display:block}
+.sec-h{font-size:.9rem;color:var(--cy);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card-box{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.swatch{width:46px;height:46px;border-radius:50%;border:2px solid #fff}
+.codex-card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.codex-card h3{font-size:1rem;color:var(--cy)}
+.codex-list{display:grid;gap:6px;font-size:.94rem}
+.codex-list div{background:rgba(0,0,0,.22);padding:8px 10px;border-radius:10px}
 .stage{perspective:700px;margin:24px 0}
 .cube{width:96px;height:96px;margin:0 auto;position:relative;transform-style:preserve-3d;animation:spin 10s linear infinite}
 .cube b{position:absolute;inset:0;display:grid;place-items:center;font:900 1.3rem var(--fd);color:var(--cy);border:2px solid var(--cy);background:rgba(25,227,255,.14);box-shadow:inset 0 0 22px rgba(25,227,255,.5),0 0 14px rgba(25,227,255,.4)}
@@ -119,6 +157,7 @@ button.orb:active{transform:scale(.92)}
 </head>
 <body>
 <div id="stars" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
 <main class="app">
 
 <section id="splash" class="scr on">
@@ -129,28 +168,82 @@ button.orb:active{transform:scale(.92)}
 </section>
 
 <section id="home" class="scr">
-  <div class="hd"><h2>Mission Board</h2><span style="display:flex;gap:6px"><button class="pill" id="lng" aria-label="Language">हिं</button><span class="pill" id="tot">⭐ 0</span></span></div>
-  <div class="rank"><b id="rk"></b><div class="bar"><i id="rbar"></i></div><p class="mu" id="rnext" style="font-size:.9rem;margin-top:4px"></p></div>
+  <div class="hd">
+    <h2>Mission Board</h2>
+    <span style="display:flex;gap:6px;align-items:center">
+      <button class="pill" id="snd" aria-label="Sound">🔊</button>
+      <button class="pill" id="lng" aria-label="Language">हिं</button>
+      <span class="pill" id="tot">⭐ 0</span>
+    </span>
+  </div>
+  <div class="rank">
+    <div class="rank-top"><b id="rk"></b><span class="pill" id="dstreak" style="font-size:.8rem;padding:2px 9px">📅 0d</span></div>
+    <div class="bar"><i id="rbar"></i></div>
+    <p class="mu" id="rnext" style="font-size:.9rem;margin-top:4px"></p>
+  </div>
+  <div class="dock">
+    <button class="dtab" id="openDaily"><span class="ic">⚡</span><span>Daily</span><i class="dot hidden" id="dotDaily"></i></button>
+    <button class="dtab" id="openShop"><span class="ic">🛒</span><span>Shop</span></button>
+    <button class="dtab" id="openBadges"><span class="ic">🏆</span><span>Badges</span><i class="dot hidden" id="dotBadges"></i></button>
+    <button class="dtab" id="openCodex"><span class="ic">📘</span><span>Codex</span></button>
+  </div>
+  <div class="filters" id="filters"></div>
   <div id="board"></div>
+</section>
+
+<section id="shop" class="scr">
+  <div class="hd">
+    <button class="pill" id="shopBack">‹ Board</button>
+    <h2>Cosmic Shop</h2>
+    <span class="pill" id="shopCoins">🪙 0</span>
+  </div>
+  <div id="shopBody" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<section id="badges" class="scr">
+  <div class="hd">
+    <button class="pill" id="badBack">‹ Board</button>
+    <h2>Trophy Room</h2>
+    <span class="pill" id="badCount">0 / 8</span>
+  </div>
+  <div id="badBody" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section id="codex" class="scr">
+  <div class="hd">
+    <button class="pill" id="codBack">‹ Board</button>
+    <h2>Study Codex</h2>
+    <span class="pill">📘</span>
+  </div>
+  <div id="codBody" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
 <section id="brief" class="scr">
   <div class="pl" id="bpl"></div>
   <h2 id="bn"></h2>
   <span class="tag" id="bw"></span>
-  <p id="bs" style="font-size:1.2rem;max-width:340px"></p>
+  <p id="bs" style="font-size:1.15rem;max-width:340px"></p>
   <div class="row" id="lvls"></div>
   <button class="btn" id="launch" style="max-width:300px">🚀 Launch</button>
   <button class="btn alt" id="bback" style="max-width:300px">Back to board</button>
 </section>
 
 <section id="play" class="scr">
-  <div class="top"><button class="pill" id="back" aria-label="Back to board">‹ Board</button><span class="pill" id="roundLbl"></span><span class="pill" id="streak">🔥 0</span></div>
+  <div class="top">
+    <button class="pill" id="back" aria-label="Back to board">‹ Board</button>
+    <span class="pill" id="roundLbl"></span>
+    <span class="pill" id="streak">🔥 0</span>
+  </div>
   <div class="bar" style="margin-top:0"><i id="prog"></i></div>
   <div class="qcard" id="qcard">
     <div class="big" id="qe"></div><div class="name" id="qn"></div>
     <div id="vis"></div>
     <div class="q" id="qt"></div><div class="tip" id="tip"></div><div class="live" id="live"></div>
+  </div>
+  <div class="pbar" id="pbar">
+    <button class="pbtn" id="use50">🎯 50/50 <span id="c50">0</span></button>
+    <button class="pbtn" id="useSh">🛡️ Shield <span id="cSh">0</span></button>
+    <button class="pbtn" id="useFr">❄️ +15s <span id="cFr">0</span></button>
   </div>
   <div class="opts" id="opts"></div>
   <button class="btn pink hidden" id="check">Check</button>
@@ -161,7 +254,7 @@ button.orb:active{transform:scale(.92)}
 <section id="done" class="scr">
   <h1 id="dt">Mission complete!</h1>
   <div class="stars3" id="st3" role="img"></div>
-  <p id="sum" style="font-size:1.2rem"></p>
+  <p id="sum" style="font-size:1.15rem"></p>
   <p class="mu" id="rk2"></p>
   <button class="btn" id="again">Play again</button>
   <button class="btn alt" id="menu2">Mission board</button>
@@ -175,89 +268,106 @@ var $=function(s){return document.querySelector(s)};
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function pick(a){return a[rnd(0,a.length-1)]}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+
+/* ---------- starfield ---------- */
 var ST=$('#stars');for(var i=0;i<55;i++){var d=document.createElement('i'),z=Math.random()*2.2+.6;d.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+Math.random()*3+'s';ST.appendChild(d)}
-var actx=null;function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+
+/* ---------- audio & haptics ---------- */
+var muted=false;try{muted=localStorage.getItem('cg-mute')==='1'}catch(e){}
+var actx=null;
+function beep(f,d,type){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=.065;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function buzz(p){if(muted)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function confetti(){var fx=$('#fx'),cols=['#19e3ff','#ff3df2','#b6ff3c','#ffc233','#fff'];for(var i=0;i<36;i++){var c=document.createElement('i');c.className='conf';c.style.cssText='left:'+(40+Math.random()*20)+'%;top:38%;background:'+pick(cols)+';--dx:'+((Math.random()-.5)*320)+'px;--dy:'+(80+Math.random()*280)+'px;animation-delay:'+(Math.random()*.2)+'s';fx.appendChild(c);setTimeout(function(el){el.remove()},1900,c)}}
+function floatText(txt){var el=document.createElement('div');el.className='flt';el.textContent=txt;document.body.appendChild(el);setTimeout(function(){el.remove()},1050)}
+
+/* ---------- persistent profile ---------- */
 var best={};try{best=JSON.parse(localStorage.getItem('cg-best')||'{}')||{}}catch(e){best={}}
-function save(){try{localStorage.setItem('cg-best',JSON.stringify(best))}catch(e){}}
 var coins=0;try{coins=+localStorage.getItem('cg-coins')||0}catch(e){}
+var P={inv:{h50:1,sh:1,fr:1},themes:['default'],theme:'default',avatars:['👩‍🚀'],avatar:'👩‍🚀',dailyDate:'',dailyStreak:0,maxStreak:0,bossWins:0,hardWins:0,claimed:{}};
+try{var raw=JSON.parse(localStorage.getItem('cg-prof')||'null');if(raw){P=Object.assign(P,raw);P.inv=Object.assign({h50:1,sh:1,fr:1},raw.inv||{});P.claimed=raw.claimed||{}}}catch(e){}
+function save(){try{localStorage.setItem('cg-best',JSON.stringify(best));localStorage.setItem('cg-coins',String(coins));localStorage.setItem('cg-prof',JSON.stringify(P))}catch(e){}}
+function applyTheme(){if(P.theme&&P.theme!=='default')document.documentElement.setAttribute('data-theme',P.theme);else document.documentElement.removeAttribute('data-theme')}
+applyTheme();
 
 /* ---------- content ---------- */
 var CAT=['Input','Output','Storage','Processing'],CW=['sends information into the computer.','shows or gives out the results.','keeps your data saved for later.','does the thinking and processing.'];
 var ITEMS=[['⌨️','Keyboard',0],['🖱️','Mouse',0],['🎤','Microphone',0],['📷','Webcam',0],['🕹️','Joystick',0],['📃','Scanner',0],['🖥️','Monitor',1],['🖨️','Printer',1],['🔊','Speaker',1],['🎧','Headphones',1],['📽️','Projector',1],['💽','Hard disk',2],['💿','CD or DVD',2],['💾','Pen drive',2],['🧠','CPU',3],['🎮','GPU',3]];
-function Q(arr){return arr}
 var M=[
-{id:'lab',n:'3D Parts Lab',e:'🧊',g:['#a8f3ff','#7b61ff'],w:'All ages',s:'Spin real 3D parts with your finger and name every one!',kind:'3d'},
-{id:'pc',n:'Build the PC',e:'🛠️',g:['#b9fbc0','#2ee59d'],w:'Ages 5+',s:'Install every part into the right slot and build a working PC!',kind:'pc'},
-{id:'io',n:'Device Dock',e:'🛰️',g:['#ffd166','#ff7a59'],w:'Ages 5+',s:'Cargo is arriving! Send each device to the right bay.',kind:'sort'},
-{id:'parts',n:'Parts Planet',e:'🧠',g:['#9be7c4','#00a58e'],w:'Ages 5+',s:'Explore inside the computer and meet its parts.',qs:[
+{id:'lab',n:'3D Parts Lab',e:'🧊',g:['#a8f3ff','#7b61ff'],w:'All ages',cat:'inter',s:'Spin real 3D parts with your finger and name every one!',kind:'3d'},
+{id:'pc',n:'Build the PC',e:'🛠️',g:['#b9fbc0','#2ee59d'],w:'Ages 5+',cat:'inter',s:'Install every part into the right slot and build a working PC!',kind:'pc'},
+{id:'io',n:'Device Dock',e:'🛰️',g:['#ffd166','#ff7a59'],w:'Ages 5+',cat:'kids',s:'Cargo is arriving! Send each device to the right bay.',kind:'sort'},
+{id:'parts',n:'Parts Planet',e:'🧠',g:['#9be7c4','#00a58e'],w:'Ages 5+',cat:'kids',s:'Explore inside the computer and meet its parts.',qs:[
  ['Which part is the brain of the computer?',['CPU','Monitor','Mouse','Speaker'],'The CPU (Central Processing Unit) runs every instruction.'],
  ['Which memory is cleared when the power goes off?',['RAM','Hard disk','Pen drive','CD'],'RAM is temporary working memory.'],
  ['Which part keeps files even when switched off?',['Hard disk','RAM','Cache','Mouse'],'The hard disk is permanent storage.'],
  ['Which part holds all the other parts together?',['Motherboard','Pen drive','Webcam','Headphones'],'The motherboard is the main circuit board.'],
  ['Which part draws games and videos quickly?',['GPU','Keyboard','Scanner','Pen drive'],'The GPU (graphics card) draws pictures very fast.'],
  ['Windows, Android and games are called...',['Software','Hardware','Cables','Ports'],'Software is programs you cannot touch. Hardware is what you can touch.']]},
-{id:'gen',n:'Time Machine',e:'⏳',g:['#ffb4a2','#e5484d'],w:'Students',s:'Travel through time and meet every generation of computers.',qs:[
+{id:'gen',n:'Time Machine',e:'⏳',g:['#ffb4a2','#e5484d'],w:'Students',cat:'stu',s:'Travel through time and meet every generation of computers.',qs:[
  ['First generation computers (1940–56) used...',['Vacuum tubes','Transistors','Microprocessors','Touch screens'],'Big, hot machines like ENIAC used vacuum tubes.'],
  ['Second generation computers (1956–63) used...',['Transistors','Vacuum tubes','ICs','AI chips'],'Transistors made computers smaller and cooler.'],
  ['Third generation computers (1964–71) used...',['Integrated circuits','Vacuum tubes','Transistors only','Quantum chips'],'Many transistors were packed on one small chip.'],
  ['What started the fourth generation in 1971?',['Microprocessor','Vacuum tube','Punch card','Abacus'],'A whole CPU on one chip led to the personal computer.'],
  ['Fifth generation computers focus on...',['Artificial intelligence','Vacuum tubes','Punch cards','Gears'],'Present and future: AI, learning and speech.'],
  ['Which is the correct order, oldest first?',['Vacuum tube, transistor, IC, microprocessor','IC, transistor, vacuum tube, microprocessor','Microprocessor, IC, transistor, vacuum tube','Transistor, vacuum tube, microprocessor, IC'],'Each generation was smaller, faster and cheaper.']]},
-{id:'prn',n:'Print Station',e:'🖨️',g:['#bde0fe','#4b7bff'],w:'Students',s:'The printers are jammed! Identify each type to fix them.',qs:[
+{id:'prn',n:'Print Station',e:'🖨️',g:['#bde0fe','#4b7bff'],w:'Students',cat:'stu',s:'The printers are jammed! Identify each type to fix them.',qs:[
  ['Which printer sprays tiny drops of liquid ink?',['Inkjet','Laser','Dot matrix','Thermal'],'Inkjet printers fire ink droplets onto paper.'],
  ['Which printer uses toner powder and a laser?',['Laser','Inkjet','Dot matrix','Plotter'],'Laser printers are fast and sharp for text.'],
  ['Which printer hits an ink ribbon with pins?',['Dot matrix','Inkjet','Laser','3D printer'],'Dot matrix is an impact printer and can make carbon copies.'],
  ['Shop receipts are often printed by a...',['Thermal printer','Plotter','Inkjet','3D printer'],'Thermal printers use heat on special paper, with no ink.'],
  ['Which printer builds objects layer by layer?',['3D printer','Laser','Inkjet','Dot matrix'],'3D printers melt plastic and stack thin layers.'],
  ['Which device prints large building plans?',['Plotter','Dot matrix','Thermal printer','Scanner'],'Plotters draw big, detailed lines.']]},
-{id:'mem',n:'Memory Vault',e:'💾',g:['#cdb4db','#8a4bff'],w:'Students',s:'Open the vault by solving its memory and storage riddles.',qs:[
+{id:'mem',n:'Memory Vault',e:'💾',g:['#cdb4db','#8a4bff'],w:'Students',cat:'stu',s:'Open the vault by solving its memory and storage riddles.',qs:[
  ['How many bits make one byte?',['8','2','4','16'],'1 byte = 8 bits.'],
  ['The smallest unit of data is the...',['Bit','Byte','Kilobyte','Megabyte'],'A bit is a single 0 or 1.'],
  ['Which is the largest unit?',['Gigabyte','Megabyte','Kilobyte','Byte'],'The order is KB, MB, GB, TB. Each is about 1,000 times bigger.'],
  ['Which memory is read-only and holds start-up instructions?',['ROM','RAM','Cache','Pen drive'],'ROM keeps its data without power.'],
  ['Which memory is the fastest?',['Cache','Hard disk','Pen drive','DVD'],'Cache sits closest to the CPU.'],
  ['What does RAM stand for?',['Random Access Memory','Read And Move','Rapid Auto Memory','Run Any Machine'],'RAM lets the computer reach any data quickly.']]},
-{id:'bin',n:'Binary Bulbs',e:'💡',g:['#fff3a0','#ffc233'],w:'Ages 5+',s:'Computers speak in 1s and 0s. Light the bulbs to talk back!',kind:'bin'},
-{id:'gate',n:'Logic Gate Lab',e:'🔀',g:['#ff9cf5','#ff3df2'],w:'Students',s:'Gates decide who may pass. Set the switches to light the bulb.',kind:'gate'},
-{id:'asc',n:'ASCII Decoder',e:'🔤',g:['#a8f3ff','#19e3ff'],w:'Students',s:'Every letter has a secret number. Crack the codes!',kind:'asc'},
-{id:'net',n:'Net Nexus',e:'🌐',g:['#9bf6ff','#0a8bff'],w:'Students',s:'Connect the cities! Master topologies, OSI and TCP/IP.',qs:[
+{id:'bin',n:'Binary Bulbs',e:'💡',g:['#fff3a0','#ffc233'],w:'Ages 5+',cat:'inter',s:'Computers speak in 1s and 0s. Light the bulbs to talk back!',kind:'bin'},
+{id:'gate',n:'Logic Gate Lab',e:'🔀',g:['#ff9cf5','#ff3df2'],w:'Students',cat:'inter',s:'Gates decide who may pass. Set the switches to light the bulb.',kind:'gate'},
+{id:'asc',n:'ASCII Decoder',e:'🔤',g:['#a8f3ff','#19e3ff'],w:'Students',cat:'stu',s:'Every letter has a secret number. Crack the codes!',kind:'asc'},
+{id:'net',n:'Net Nexus',e:'🌐',g:['#9bf6ff','#0a8bff'],w:'Students',cat:'stu',s:'Connect the cities! Master topologies, OSI and TCP/IP.',qs:[
  ['In which topology is every device linked to one central switch?',['Star','Bus','Ring','Mesh'],'In a star, one broken cable cuts off only that device.'],
  ['How many layers does the OSI model have?',['7','4','5','9'],'Physical, Data Link, Network, Transport, Session, Presentation, Application.'],
  ['Which OSI layer routes packets using IP addresses?',['Network','Physical','Session','Application'],'The Network layer (Layer 3) does IP routing.'],
  ['How many layers does the TCP/IP model have?',['4','7','2','6'],'Link, Internet, Transport and Application.'],
  ['Which protocol gives reliable, ordered delivery?',['TCP','UDP','ARP','ICMP'],'TCP checks and resends lost data. UDP is faster but unreliable.']]},
-{id:'web',n:'Web World',e:'🕸️',g:['#caffbf','#2ee59d'],w:'Ages 8+',s:'Surf the web and learn how the internet and multimedia work.',qs:[
+{id:'web',n:'Web World',e:'🕸️',g:['#caffbf','#2ee59d'],w:'Ages 8+',cat:'kids',s:'Surf the web and learn how the internet and multimedia work.',qs:[
  ['What does URL stand for?',['Uniform Resource Locator','Universal Run Link','Unit Resource Line','User Route Label'],'A URL is the address of a web page.'],
  ['Which language builds the structure of web pages?',['HTML','SQL','C','Python'],'HTML marks up headings, images and links.'],
  ['What does a web browser do?',['Opens and shows web pages','Prints pages','Stores RAM','Cools the CPU'],'Chrome, Firefox and Safari are browsers.'],
  ['Which file type is a compressed photo format?',['JPEG','EXE','DOCX','SQL'],'JPEG shrinks photos. PNG keeps transparency.'],
  ['Multimedia combines...',['Text, images, audio and video','Only text','Only cables','Only numbers'],'It mixes several kinds of media.']]},
-{id:'ds',n:'Data Dungeon',e:'🌳',g:['#b7e4c7','#40916c'],w:'Students',s:'Explore stacks, queues, trees and graphs.',qs:[
+{id:'ds',n:'Data Dungeon',e:'🌳',g:['#b7e4c7','#40916c'],w:'Students',cat:'stu',s:'Explore stacks, queues, trees and graphs.',qs:[
  ['Which structure follows Last In, First Out?',['Stack','Queue','Tree','Graph'],'Like a pile of plates: the last one placed is taken first.'],
  ['Which structure follows First In, First Out?',['Queue','Stack','Heap','Array'],'Like a line at a ticket counter.'],
  ['The top node of a tree is called the...',['Root','Leaf','Edge','Branch'],'The root has no parent. Leaves have no children.'],
  ['A graph is made of...',['Nodes and edges','Rows and columns','Keys only','Bits only'],'Maps and social networks are graphs.'],
  ['A binary tree node has at most how many children?',['2','1','3','4'],'Binary means two: left and right.']]},
-{id:'os',n:'OS Engine',e:'⚙️',g:['#ffd6a5','#ff9f1c'],w:'Students',s:'Look under the hood: operating systems and computer organization.',qs:[
+{id:'os',n:'OS Engine',e:'⚙️',g:['#ffd6a5','#ff9f1c'],w:'Students',cat:'stu',s:'Look under the hood: operating systems and computer organization.',qs:[
  ['What is the main job of an operating system?',['Manage hardware and programs','Print pages','Browse websites','Make coffee'],'Windows, Linux and Android are operating systems.'],
  ['Which is NOT an operating system?',['Chrome','Linux','Android','Windows'],'Chrome is a browser, an application program.'],
  ['What is a process?',['A program that is running','A cable','A file on disk','A kind of RAM'],'A process is a program in execution.'],
  ['Which CPU unit does arithmetic and logic?',['ALU','CU','ROM','SSD'],'The ALU adds, compares and does logic.'],
  ['The CPU repeats which cycle?',['Fetch, decode, execute','Print, scan, save','Read, boot, shut','Send, wait, drop'],'It fetches an instruction, decodes it, then runs it.']]},
-{id:'db',n:'DB Vault',e:'🗄️',g:['#bdb2ff','#6c5ce7'],w:'Students',s:'Unlock the vault with DBMS and SQL.',qs:[
+{id:'db',n:'DB Vault',e:'🗄️',g:['#bdb2ff','#6c5ce7'],w:'Students',cat:'stu',s:'Unlock the vault with DBMS and SQL.',qs:[
  ['What does DBMS stand for?',['Database Management System','Data Base Memory Store','Digital Byte Machine Set','Disk Backup Main System'],'A DBMS stores, finds and protects data, like MySQL.'],
  ['Which SQL command reads data from a table?',['SELECT','INSERT','DELETE','DROP'],'SELECT * FROM students; fetches every row.'],
  ['Which SQL command adds a new row?',['INSERT','SELECT','UPDATE','ALTER'],'INSERT INTO adds a row to a table.'],
  ['A row in a table is also called a...',['Record','Field','Key','Index'],'A column is a field. A row is a record.'],
  ['A primary key must be...',['Unique for each row','Empty','Repeated','Always text'],'It identifies each row exactly once.']]},
-{id:'cc',n:'Circuit City',e:'🔌',g:['#ffadad','#d00000'],w:'Students',s:'Wire up combinational and sequential circuits and embedded systems.',qs:[
+{id:'cc',n:'Circuit City',e:'🔌',g:['#ffadad','#d00000'],w:'Students',cat:'stu',s:'Wire up combinational and sequential circuits and embedded systems.',qs:[
  ['A combinational circuit output depends on...',['Only current inputs','Past inputs too','Time only','Stored memory'],'Adders and multiplexers are combinational.'],
  ['Which kind of circuit has memory?',['Sequential','Combinational','Half adder','Multiplexer'],'Sequential circuits, like flip-flops, remember past states.'],
  ['How many bits does one flip-flop store?',['1','2','8','16'],'One flip-flop holds a single 0 or 1.'],
  ['A half adder adds...',['Two single bits','Two bytes','Three bits','Two words'],'It gives a Sum and a Carry.'],
  ['An embedded system is...',['A computer inside a device','A giant server','A website','A printer driver'],'Washing machines and smart watches use embedded systems.']]},
-{id:'boss',n:'Boss Battle',e:'👾',g:['#ff9cf5','#ff3d5a'],w:'Challenge',s:'The Bug Boss attacks with questions from every mission. Defeat it for 50 bonus coins!',kind:'boss'}
+{id:'boss',n:'Boss Battle',e:'👾',g:['#ff9cf5','#ff3d5a'],w:'Challenge',cat:'inter',s:'The Bug Boss attacks with questions from every mission. Defeat it for 50 bonus coins!',kind:'boss'}
 ];
+var DAILY_M={id:'daily',n:'Daily Orbit',e:'⚡',g:['#ffe66d','#ff6b6b'],w:'2× Coins',s:'A fresh 5-question timed mix every day. Complete it to build your streak and win 50 bonus coins!',kind:'daily'};
+
 function cell(lab,i,cls,on,txt,id){var t=i>=0?'button':'div',a=i>=0?' data-i="'+i+'" aria-label="Switch '+lab+'"':(id?' id="'+id+'"':'');return '<div class="cell"><span class="lab">'+lab+'</span><'+t+a+' class="orb '+cls+(on?' on':'')+'">'+txt+'</'+t+'></div>'}
 var G={AND:function(a,b){return a&b},OR:function(a,b){return a|b},NOT:function(a){return a?0:1},NAND:function(a,b){return(a&b)?0:1},NOR:function(a,b){return(a|b)?0:1},XOR:function(a,b){return a^b}};
 var GR={AND:'AND needs every input ON.',OR:'OR needs at least one input ON.',NOT:'NOT flips the input.',NAND:'NAND is AND flipped.',NOR:'NOR is OR flipped.',XOR:'XOR is ON when the inputs are different.'};
@@ -267,11 +377,14 @@ function build(m){
   if(m.kind==='3d')return shuffle(P3).slice(0,6).map(function(p){var o=shuffle(P3.map(function(x){return x[0]}).filter(function(n){return n!==p[0]})).slice(0,3).concat(p[0]);o=shuffle(o);
     return{q:'Drag to spin it. What is this part?',vis:'<canvas id="c3" style="width:100%;height:230px;touch-action:none;display:block"></canvas>',m3:p[2],o:o,a:o.indexOf(p[0]),fixed:1,why:p[1]}});
   if(m.kind==='pc'){var SL=['CPU socket','RAM slot','PCIe slot','Storage bay','Fan header','Power connector'],PP=[['🧠','CPU',0,'The CPU sits in the CPU socket on the motherboard.'],['🟩','RAM',1,'RAM sticks click into the RAM slots.'],['🎮','Graphics card',2,'The graphics card plugs into the PCIe slot.'],['💽','SSD or hard disk',3,'Drives sit in the storage bay and connect with cables.'],['🌀','Cooling fan',4,'The fan plugs into the fan header to get power.'],['🔌','Power cable',5,'The power connector feeds electricity to the board.']],ord=shuffle(PP);
-    return ord.map(function(p,i){var o=shuffle(SL.filter(function(x){return x!==SL[p[2]]})).slice(0,3).concat(SL[p[2]]);o=shuffle(o);
+    return ord.map(function(p,i){
       var cells=SL.map(function(sn,k){var d=ord.slice(0,i).filter(function(x){return x[2]===k})[0];return '<div class="slot'+(d?' fl':'')+'" data-s="'+k+'">'+(d?d[0]:sn)+'</div>'}).join('');
       return{q:'Drag the part into the right slot (or tap the slot).',vis:'<div class="pcb">'+cells+'</div><div class="chip" id="chip">'+p[0]+' '+p[1]+'</div>',fill:p[2],fe:p[0],why:p[3]}})}
-  if(m.kind==='boss'){var pool=[];M.forEach(function(x){if(x.qs)pool=pool.concat(x.qs)});
-    return qsFrom(shuffle(pool).slice(0,8)).map(function(q,i){q.e='👾';q.tl=1;q.vis='<div class="bar"><i style="width:'+(100-i*12.5)+'%;background:linear-gradient(90deg,#ff5a6e,#ff3df2)"></i></div><p class="mu" style="font-size:.85rem">Boss HP</p>';return q})}
+  if(m.kind==='boss'||m.kind==='daily'){var pool=[];M.forEach(function(x){if(x.qs)pool=pool.concat(x.qs)});
+    var cnt=m.kind==='daily'?5:8;
+    return qsFrom(shuffle(pool).slice(0,cnt)).map(function(q,i){q.e=m.kind==='daily'?'⚡':'👾';q.tl=1;
+      if(m.kind==='boss')q.vis='<div class="bar"><i style="width:'+(100-i*12.5)+'%;background:linear-gradient(90deg,#ff5a6e,#ff3df2)"></i></div><p class="mu" style="font-size:.85rem">Boss HP</p>';
+      return q})}
   if(m.qs)return qsFrom(m.qs);
   if(m.kind==='sort')return shuffle(ITEMS).slice(0,6).map(function(it){return{e:it[0],n:it[1],q:'Which kind of device is this?',o:CAT,a:it[2],fixed:1,why:it[1]+' '+CW[it[2]]}});
   var L=[],i;
@@ -279,7 +392,7 @@ function build(m){
     var n=[3,3,4,4,8,8][i],mx=Math.pow(2,n)-1,t=rnd(1,mx),bits=[],parts=[],k;
     for(k=0;k<n;k++){var p=Math.pow(2,n-1-k);if(t&p){bits.push(1);parts.push(p)}else bits.push(0)}
     var why=t+' = '+parts.join(' + ')+'.',labs=bits.map(function(_,k){return Math.pow(2,n-1-k)});
-    if(i%2===0){L.push({num:1,n:String(t),q:'Tap the bulbs to make this number.',tg:1,init:bits.map(function(){return 0}),
+    if(i%2===0){L.push({num:1,n:String(t),q:'Tap the bulbs to make this number.',tg:1,init:bits.map(function(){return 0}),targetBits:bits,
       vis:'<div class="row">'+labs.map(function(l,k){return cell(l,k,'',0,0)}).join('')+'</div>',
       ok:function(b){return val(b)===t},live:function(b){return 'Your bulbs make '+val(b)},bad:function(b){return val(b)>t?'Too big. Switch a bulb off.':'Too small. Switch a bulb on.'},why:why})}
     else{var o=[t],g=0;while(o.length<4&&g++<200){var c=Math.max(0,Math.min(mx,t+rnd(-3,3)));if(o.indexOf(c)<0)o.push(c)}for(k=0;o.length<4;k++)if(o.indexOf(k)<0)o.push(k);
@@ -288,8 +401,8 @@ function build(m){
   if(m.kind==='gate')for(i=0;i<6;i++){(function(i){
     var g=pick(i<2?['AND','OR','NOT']:i<4?['AND','OR','NOT','NAND']:['NAND','NOR','XOR','AND','OR']),n=g==='NOT'?1:2,f=G[g];
     var combos=n===1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
-    if(i%2===0){var t=rnd(0,1),init=pick(combos.filter(function(c){return f.apply(null,c)!==t}));
-      L.push({n:g+' gate',q:'Set the switches so the bulb is '+(t?'ON':'OFF')+'.',tip:GR[g],tg:1,init:init,vis:gateVis(g,init,1,f.apply(null,init)),
+    if(i%2===0){var t=rnd(0,1),init=pick(combos.filter(function(c){return f.apply(null,c)!==t})),sol=pick(combos.filter(function(c){return f.apply(null,c)===t}));
+      L.push({n:g+' gate',q:'Set the switches so the bulb is '+(t?'ON':'OFF')+'.',tip:GR[g],tg:1,init:init,targetBits:sol,vis:gateVis(g,init,1,f.apply(null,init)),
         out:function(b){return f.apply(null,b)},ok:function(b){return f.apply(null,b)===t},why:g+' with '+init.length+' input'+(n>1?'s':'')+' works like this: '+GR[g]})}
     else{var c=pick(combos),r=f.apply(null,c);
       L.push({n:g+' gate',q:'Will the bulb be ON or OFF?',vis:gateVis(g,c,0,'?'),o:['OFF (0)','ON (1)'],a:r,fixed:1,why:'Output is '+r+'. '+GR[g]})}
@@ -335,32 +448,164 @@ function init3(f){var cv=$('#c3'),w=cv.clientWidth||300,h=cv.clientHeight||230;
   cv.onpointermove=function(e){if(drag){g.rotation.y+=(e.clientX-px)*.012;px=e.clientX}};cv.onpointerup=function(){drag=0};
   (function loop(){if(!run)return;if(!drag)g.rotation.y+=.008;R.render(sc,cam);requestAnimationFrame(loop)})();
   S.stop3=function(){run=0;R.dispose();if(R.forceContextLoss)R.forceContextLoss()}}
+
+/* ---------- achievements & shop catalog ---------- */
+var BADGES=[
+ {id:'first',ic:'🚀',n:'First Launch',d:'Complete your first mission',r:20,ok:function(){return Object.keys(best).length>=1}},
+ {id:'st5',ic:'🔥',n:'Streak Master',d:'Get a 5-answer streak',r:35,ok:function(){return P.maxStreak>=5}},
+ {id:'pc',ic:'🛠️',n:'Master Builder',d:'Earn 3 stars in Build the PC',r:40,ok:function(){return (best.pc||0)>=3}},
+ {id:'lab3',ic:'🧊',n:'3D Explorer',d:'Complete the 3D Parts Lab',r:30,ok:function(){return (best.lab||0)>=1}},
+ {id:'stars20',ic:'⭐',n:'Star Collector',d:'Collect 20 total stars',r:60,ok:function(){return total()>=20}},
+ {id:'boss1',ic:'👾',n:'Boss Slayer',d:'Defeat the Bug Boss',r:80,ok:function(){return P.bossWins>=1}},
+ {id:'hard1',ic:'💀',n:'Hardcore Hero',d:'Win any mission on Hard',r:50,ok:function(){return P.hardWins>=1}},
+ {id:'daily3',ic:'⚡',n:'Orbit Regular',d:'Reach a 3-day Daily streak',r:75,ok:function(){return P.dailyStreak>=3}}
+];
+var THEMES=[
+ {id:'default',n:'Neon Nebula',c:'linear-gradient(135deg,#241163,#ff3df2)',p:0},
+ {id:'matrix',n:'Cyber Matrix',c:'linear-gradient(135deg,#0a2e18,#00ff88)',p:80},
+ {id:'solar',n:'Solar Flare',c:'linear-gradient(135deg,#47141e,#ffae33)',p:100},
+ {id:'arctic',n:'Arctic Ice',c:'linear-gradient(135deg,#103559,#66f0ff)',p:120}
+];
+var AVATARS=[{e:'👩‍🚀',p:0},{e:'🤖',p:60},{e:'🦊',p:80},{e:'🐉',p:120},{e:'👽',p:150}];
+
 /* ---------- engine ---------- */
-var S={lv:0,hp:99,fail:0,m:0,list:[],i:0,mist:0,streak:0,score:0,tried:false,ok:0,locked:false,bits:[]};
+var S={lv:0,hp:99,fail:0,m:0,curM:null,list:[],i:0,mist:0,streak:0,score:0,tried:false,ok:0,locked:false,bits:[],shield:false,used50:false,filter:'all'};
 var RANKS=[[0,'Rookie','🐣'],[6,'Coder','🧑‍💻'],[15,'Hacker','🦾'],[28,'Legend','👑']];
 function total(){var t=0;for(var k in best)t+=best[k];return t}
 function rank(t){var r=0;for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])r=i;return r}
-function show(id){clearInterval(S.tm);if(S.stop3){S.stop3();S.stop3=null}['splash','home','brief','play','done'].forEach(function(s){$('#'+s).classList.toggle('on',s===id)});window.scrollTo(0,0)}
+function show(id){clearInterval(S.tm);if(S.stop3){S.stop3();S.stop3=null}['splash','home','shop','badges','codex','brief','play','done'].forEach(function(s){$('#'+s).classList.toggle('on',s===id)});window.scrollTo(0,0)}
 function stars(n){return '⭐'.repeat(n)+'☆'.repeat(3-n)}
+function claimableCount(){return BADGES.filter(function(b){return b.ok()&&!P.claimed[b.id]}).length}
+
 function home(){
   var t=total(),r=rank(t),nx=RANKS[r+1];
   $('#tot').textContent='⭐ '+t+' · 🪙 '+coins;
-  $('#rk').textContent=RANKS[r][2]+' '+RANKS[r][1];
+  $('#rk').textContent=P.avatar+' '+RANKS[r][2]+' '+RANKS[r][1];
+  $('#dstreak').textContent='📅 '+P.dailyStreak+'d';
   $('#rbar').style.width=(nx?(t-RANKS[r][0])/(nx[0]-RANKS[r][0])*100:100)+'%';
   $('#rnext').textContent=nx?(nx[0]-t)+' more stars to become '+nx[1]:'Top rank reached!';
+  $('#dotDaily').classList.toggle('hidden',P.dailyDate===todayKey());
+  $('#dotBadges').classList.toggle('hidden',claimableCount()===0);
+  var F=$('#filters');F.innerHTML='';
+  [['all','All'],['inter','🎮 Interactive'],['kids','🌱 Ages 5+'],['stu','🎓 Students']].forEach(function(f){
+    var bt=document.createElement('button');bt.className='pill'+(S.filter===f[0]?' act':'');bt.textContent=f[1];
+    bt.onclick=function(){S.filter=f[0];beep(520,.05);home()};F.appendChild(bt);
+  });
   var b=$('#board');b.innerHTML='';
-  M.forEach(function(m,i){var el=document.createElement('button');el.className='tile';
+  M.forEach(function(m,i){
+    if(S.filter!=='all'&&m.cat!==S.filter)return;
+    var el=document.createElement('button');el.className='tile';
     el.innerHTML='<span class="pl" style="--g:'+m.g[1]+';background:radial-gradient(circle at 32% 28%,'+m.g[0]+','+m.g[1]+')">'+m.e+'</span><b>'+m.n+'</b><span class="tag">'+m.w+'</span><small>'+(m.kind==='boss'&&t<6?'🔒 Needs 6 ⭐':best[m.id]?stars(best[m.id]):'☆☆☆')+'</small>';
-    el.onclick=function(){if(m.kind==='boss'&&total()<6){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return}S.m=i;brief()};el.onpointermove=function(e){var q=el.getBoundingClientRect();el.style.transform='perspective(450px) rotateY('+((e.clientX-q.left)/q.width-.5)*22+'deg) rotateX('+(-((e.clientY-q.top)/q.height-.5))*22+'deg)'};el.onpointerleave=function(){el.style.transform=''};b.appendChild(el)});
+    el.onclick=function(){if(m.kind==='boss'&&total()<6){buzz(80);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return}S.m=i;S.curM=m;brief()};
+    el.onpointermove=function(e){var q=el.getBoundingClientRect();el.style.transform='perspective(450px) rotateY('+((e.clientX-q.left)/q.width-.5)*18+'deg) rotateX('+(-((e.clientY-q.top)/q.height-.5))*18+'deg)'};
+    el.onpointerleave=function(){el.style.transform=''};
+    b.appendChild(el);
+  });
   show('home');
 }
-function brief(){var m=M[S.m];$('#bpl').textContent=m.e;$('#bpl').style.cssText='--g:'+m.g[1]+';background:radial-gradient(circle at 32% 28%,'+m.g[0]+','+m.g[1]+')';
-  var L=$('#lvls');L.innerHTML='';['🌱 Easy ×1','🔥 Medium ×2','💀 Hard ×3'].forEach(function(t,i){var b=document.createElement('button');b.className='pill';b.textContent=t;b.style.opacity=i===S.lv?1:.45;b.onclick=function(){S.lv=i;brief()};L.appendChild(b)});$('#bn').textContent=m.n;$('#bw').textContent=m.w;$('#bs').textContent=m.s;show('brief')}
-function start(){S.hp=[99,5,3][S.lv];S.fail=0;S.list=build(M[S.m]);S.i=0;S.mist=0;S.streak=0;S.score=0;S.ok=0;show('play');ask()}
-function hud(){$('#streak').textContent='🔥 '+S.streak+(S.lv?' ❤️ '+S.hp:'')}
+
+function openShop(){
+  $('#shopCoins').textContent='🪙 '+coins;
+  var box=$('#shopBody');box.innerHTML='';
+  function sec(t){var h=document.createElement('h3');h.className='sec-h';h.textContent=t;box.appendChild(h)}
+  sec('Power-Ups');
+  [['h50','🎯','50/50 Hint','Eliminate 2 wrong options or reveal a clue',30],
+   ['sh','🛡️','Mistake Shield','Block 1 wrong answer & keep your streak',40],
+   ['fr','❄️','Time Freeze +15s','Add 15 extra seconds in timed rounds',30]].forEach(function(p){
+    var d=document.createElement('div');d.className='panel';
+    d.innerHTML='<div class="info"><span class="ic">'+p[1]+'</span><div><b>'+p[2]+' (×'+P.inv[p[0]]+')</b><small>'+p[3]+'</small></div></div>';
+    var bt=document.createElement('button');bt.className='btn sm gold';bt.textContent='🪙 '+p[4];bt.disabled=coins<p[4];
+    bt.onclick=function(){coins-=p[4];P.inv[p[0]]++;save();beep(920,.1);buzz(25);openShop()};
+    d.appendChild(bt);box.appendChild(d);
+  });
+  sec('Galaxy Themes');
+  var g1=document.createElement('div');g1.className='grid2';
+  THEMES.forEach(function(th){
+    var own=P.themes.indexOf(th.id)>=0,eq=P.theme===th.id;
+    var c=document.createElement('div');c.className='card-box';
+    c.innerHTML='<div class="swatch" style="background:'+th.c+'"></div><b>'+th.n+'</b>';
+    var bt=document.createElement('button');bt.className='btn sm '+(eq?'alt':own?'':'gold');
+    bt.textContent=eq?'Equipped':own?'Equip':'🪙 '+th.p;
+    if(!own&&coins<th.p)bt.disabled=true;
+    bt.onclick=function(){if(!own){coins-=th.p;P.themes.push(th.id)}P.theme=th.id;applyTheme();save();beep(880,.1);buzz(30);openShop()};
+    c.appendChild(bt);g1.appendChild(c);
+  });
+  box.appendChild(g1);
+  sec('Pilot Avatars');
+  var g2=document.createElement('div');g2.className='grid2';
+  AVATARS.forEach(function(av){
+    var own=P.avatars.indexOf(av.e)>=0,eq=P.avatar===av.e;
+    var c=document.createElement('div');c.className='card-box';
+    c.innerHTML='<div style="font-size:2.4rem">'+av.e+'</div>';
+    var bt=document.createElement('button');bt.className='btn sm '+(eq?'alt':own?'':'gold');
+    bt.textContent=eq?'Equipped':own?'Equip':'🪙 '+av.p;
+    if(!own&&coins<av.p)bt.disabled=true;
+    bt.onclick=function(){if(!own){coins-=av.p;P.avatars.push(av.e)}P.avatar=av.e;save();beep(880,.1);buzz(30);openShop()};
+    c.appendChild(bt);g2.appendChild(c);
+  });
+  box.appendChild(g2);
+  show('shop');
+}
+
+function openBadges(){
+  var unlocked=BADGES.filter(function(b){return b.ok()}).length;
+  $('#badCount').textContent=unlocked+' / '+BADGES.length;
+  var box=$('#badBody');box.innerHTML='';
+  BADGES.forEach(function(b){
+    var ok=b.ok(),cl=!!P.claimed[b.id];
+    var d=document.createElement('div');d.className='panel';d.style.opacity=ok?1:.55;
+    d.innerHTML='<div class="info"><span class="ic">'+b.ic+'</span><div><b>'+b.n+'</b><small>'+b.d+'</small></div></div>';
+    var bt=document.createElement('button');bt.className='btn sm '+(cl?'alt':ok?'gold':'alt');
+    bt.textContent=cl?'✅':ok?'Claim +'+b.r+'🪙':'🔒';
+    bt.disabled=!ok||cl;
+    bt.onclick=function(){P.claimed[b.id]=1;coins+=b.r;save();beep(1040,.14);buzz([20,40,30]);confetti();openBadges()};
+    d.appendChild(bt);box.appendChild(d);
+  });
+  show('badges');
+}
+
+function openCodex(){
+  var box=$('#codBody');box.innerHTML='';
+  var c1=document.createElement('div');c1.className='codex-card';
+  c1.innerHTML='<h3>💡 Live Binary Converter</h3><p class="mu" style="font-size:.9rem">Tap the 4 bulbs to see how binary makes numbers!</p><div class="row" id="cxBits">'+[8,4,2,1].map(function(v,k){return cell(v,k,'',0,0)}).join('')+'</div><p id="cxVal" style="text-align:center;font:900 1.25rem var(--fd);color:var(--cy)">0000 = 0</p>';
+  var cb=[0,0,0,0];
+  c1.onclick=function(e){var b=e.target.closest('[data-i]');if(!b)return;var i=+b.dataset.i;cb[i]=cb[i]?0:1;beep(cb[i]?660:440,.06);
+    c1.querySelectorAll('[data-i]').forEach(function(o){var k=+o.dataset.i;o.classList.toggle('on',!!cb[k]);o.textContent=cb[k]});
+    $('#cxVal').textContent=cb.join('')+' = '+val(cb)};
+  box.appendChild(c1);
+  [
+    ['🔀 Logic Gates Cheat Sheet',['AND: ON only if ALL inputs are 1','OR: ON if ANY input is 1','NOT: Flips 1 to 0, and 0 to 1','XOR: ON when inputs are DIFFERENT']],
+    ['💾 Memory Units (Smallest → Largest)',['1 Bit = single 0 or 1','1 Byte = 8 Bits','1 KB ≈ 1,000 Bytes · 1 MB ≈ 1,000 KB','1 GB ≈ 1,000 MB · 1 TB ≈ 1,000 GB']],
+    ['🧠 Key Hardware & Acronyms',['CPU: Central Processing Unit (Brain)','RAM: Temporary working memory','ROM: Permanent start-up memory','GPU: Graphics & game processor','OSI Model: 7 Layers · TCP/IP: 4 Layers']]
+  ].forEach(function(s){
+    var d=document.createElement('div');d.className='codex-card';
+    d.innerHTML='<h3>'+s[0]+'</h3><div class="codex-list">'+s[1].map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>';
+    box.appendChild(d);
+  });
+  show('codex');
+}
+
+function brief(){var m=S.curM;$('#bpl').textContent=m.e;$('#bpl').style.cssText='--g:'+m.g[1]+';background:radial-gradient(circle at 32% 28%,'+m.g[0]+','+m.g[1]+')';
+  var L=$('#lvls');L.innerHTML='';
+  if(m.kind!=='daily'){['🌱 Easy ×1','🔥 Medium ×2','💀 Hard ×3'].forEach(function(t,i){var b=document.createElement('button');b.className='pill';b.textContent=t;b.style.opacity=i===S.lv?1:.45;b.onclick=function(){S.lv=i;beep(520,.05);brief()};L.appendChild(b)})}
+  else{S.lv=1;var p=document.createElement('span');p.className='pill';p.textContent=P.dailyDate===todayKey()?'✅ Done today (Practice mode)':'🔥 Ready for +50🪙 bonus!';L.appendChild(p)}
+  $('#bn').textContent=m.n;$('#bw').textContent=m.w;$('#bs').textContent=m.s;show('brief')}
+
+function start(){S.hp=[99,5,3][S.lv];S.fail=0;S.list=build(S.curM);S.i=0;S.mist=0;S.streak=0;S.score=0;S.ok=0;show('play');ask()}
+function hud(){var mult=S.streak>=3?' ×2':'';$('#streak').textContent='🔥 '+S.streak+mult+(S.lv?' ❤️ '+S.hp:'')}
 function cur(){return S.list[S.i]}
+function updatePowerups(){
+  var q=cur();
+  $('#c50').textContent=P.inv.h50;$('#cSh').textContent=P.inv.sh;$('#cFr').textContent=P.inv.fr;
+  $('#use50').disabled=S.locked||S.used50||P.inv.h50<=0||(!q.o&&!q.tg&&q.fill==null);
+  $('#useSh').disabled=S.locked||S.shield||P.inv.sh<=0;
+  $('#useSh').classList.toggle('on',S.shield);
+  $('#qcard').classList.toggle('shielded',S.shield);
+  $('#useFr').disabled=S.locked||!q.tl||P.inv.fr<=0;
+}
+
 function ask(){
-  var q=cur();S.tried=false;S.locked=false;
+  var q=cur();S.tried=false;S.locked=false;S.shield=false;S.used50=false;
   $('#roundLbl').textContent=S.i+1+' / '+S.list.length;
   $('#prog').style.width=(S.i/S.list.length*100)+'%';
   hud();
@@ -374,49 +619,97 @@ function ask(){
   $('#check').classList.toggle('hidden',!q.tg);
   if(q.tl){S.left=[25,18,12][S.lv]+1;tick();S.tm=setInterval(tick,1000)}
   if(q.tg){S.bits=q.init.slice();paint()}
+  updatePowerups();
 }
+
+$('#use50').onclick=function(){
+  if(S.locked||S.used50||P.inv.h50<=0)return;
+  var q=cur();P.inv.h50--;S.used50=true;save();beep(760,.1);buzz(20);
+  if(q.o){
+    var wrongs=[];document.querySelectorAll('#opts .opt').forEach(function(b,k){if(k!==q.a&&!b.disabled)wrongs.push(b)});
+    shuffle(wrongs).slice(0,Math.min(2,wrongs.length-1||1)).forEach(function(b){b.classList.add('elim');b.disabled=true});
+  }else if(q.tg&&q.targetBits){
+    for(var k=0;k<q.targetBits.length;k++){if(S.bits[k]!==q.targetBits[k]){S.bits[k]=q.targetBits[k];paint();break}}
+  }else if(q.fill!=null){
+    var sl=document.querySelector('#vis [data-s="'+q.fill+'"]');if(sl)sl.style.borderColor='var(--am)';
+  }
+  updatePowerups();
+};
+$('#useSh').onclick=function(){
+  if(S.locked||S.shield||P.inv.sh<=0)return;
+  P.inv.sh--;S.shield=true;save();beep(620,.12,'triangle');buzz(25);updatePowerups();
+};
+$('#useFr').onclick=function(){
+  var q=cur();if(S.locked||!q.tl||P.inv.fr<=0)return;
+  P.inv.fr--;S.left+=15;$('#live').textContent='⏱ '+S.left+'s';save();beep(980,.14,'triangle');buzz(20);floatText('❄️ +15s');updatePowerups();
+};
+
 function paint(){var q=cur();document.querySelectorAll('#vis [data-i]').forEach(function(o){var i=+o.dataset.i;o.classList.toggle('on',!!S.bits[i]);o.textContent=S.bits[i]?1:0});
   if(q.out){var v=q.out(S.bits),o=$('#out');o.classList.toggle('on',!!v);o.textContent=v}
   if(q.live)$('#live').textContent=q.live(S.bits)}
-$('#vis').onclick=function(e){var b=e.target.closest('[data-i]');if(!b||S.locked||!cur().tg)return;var i=+b.dataset.i;S.bits[i]=S.bits[i]?0:1;beep(S.bits[i]?660:440,.07);paint()};
+$('#vis').onclick=function(e){var b=e.target.closest('[data-i]');if(!b||S.locked||!cur().tg)return;var i=+b.dataset.i;S.bits[i]=S.bits[i]?0:1;beep(S.bits[i]?660:440,.07);buzz(12);paint()};
 $('#check').onclick=function(){if(S.locked)return;var q=cur();q.ok(S.bits)?win(q):lose(q)};
 function choose(b,k){if(b.disabled||S.locked)return;var q=cur();if(k===q.a){b.classList.add('right');document.querySelectorAll('#opts .opt').forEach(function(o){o.disabled=true});win(q)}else{b.classList.add('wrong');b.disabled=true;lose(q)}}
-function win(q){clearInterval(S.tm);S.locked=true;if(!S.tried){S.ok++;S.streak++;S.score+=10*(S.lv+1)}beep(880,.12);setTimeout(function(){beep(1100,.18)},110);
-  hud();var m=$('#msg');m.className='msg good';m.textContent='Correct! '+q.why;if(q.fill!=null){var sl=document.querySelector('#vis [data-s="'+q.fill+'"]');if(sl){sl.classList.add('fl');sl.textContent=q.fe}var ch=$('#chip');if(ch)ch.style.visibility='hidden'}
+
+function win(q){
+  clearInterval(S.tm);S.locked=true;
+  var gained=0;
+  if(!S.tried){S.ok++;S.streak++;if(S.streak>P.maxStreak){P.maxStreak=S.streak;save()}var mult=S.streak>=3?2:1;gained=10*(S.lv+1)*mult;S.score+=gained;if(mult>1)floatText('🔥 +'+gained+' 🪙')}
+  var pitch=820+Math.min(S.streak,6)*60;beep(pitch,.1);setTimeout(function(){beep(pitch+240,.16)},100);buzz(20);
+  hud();var m=$('#msg');m.className='msg good';m.textContent='Correct! '+q.why;
+  if(q.fill!=null){var sl=document.querySelector('#vis [data-s="'+q.fill+'"]');if(sl){sl.classList.add('fl');sl.textContent=q.fe}var ch=$('#chip');if(ch)ch.style.visibility='hidden'}
   if(q.out){var o=$('#out');o.classList.toggle('on',!!q.out(S.bits));o.textContent=q.out(S.bits)}
   $('#prog').style.width=((S.i+1)/S.list.length*100)+'%';$('#check').classList.add('hidden');
-  var nx=$('#next');nx.textContent=S.i+1>=S.list.length?'See my stars':'Next';nx.classList.remove('hidden')}
-function lose(q){S.tried=true;S.mist++;S.streak=0;beep(220,.2);S.hp--;hud();
+  var nx=$('#next');nx.textContent=S.i+1>=S.list.length?'See my stars':'Next';nx.classList.remove('hidden');
+  updatePowerups();
+}
+function lose(q){
+  if(S.shield){S.shield=false;beep(520,.14,'triangle');buzz(35);$('#msg').className='msg good';$('#msg').textContent='🛡️ Shield blocked the mistake! Try again.';updatePowerups();return}
+  S.tried=true;S.mist++;S.streak=0;beep(220,.2,'sawtooth');buzz([40,30,40]);S.hp--;hud();
   var m=$('#msg');m.className='msg bad';m.textContent=q.bad?q.bad(S.bits):'Not quite. Try again!';
-  var c=$('#qcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');if(S.hp<=0){S.fail=1;S.locked=true;m.textContent='Out of hearts! Mission failed.';setTimeout(finish,1300)}}
+  var c=$('#qcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+  if(S.hp<=0){S.fail=1;S.locked=true;m.textContent='Out of hearts! Mission failed.';setTimeout(finish,1300)}
+  updatePowerups();
+}
 $('#next').onclick=function(){S.i++;S.i>=S.list.length?finish():ask()};
+
 function finish(){
-  var m=M[S.m],st=S.fail?1:S.mist<=1?3:S.mist<=3?2:1,r0=rank(total());
-  if(!best[m.id]||st>best[m.id]){best[m.id]=st;save()}coins+=S.score+st*5*(S.lv+1)+(m.kind==='boss'&&!S.fail?50:0);try{localStorage.setItem('cg-coins',coins)}catch(e){}
-  var s=$('#st3');s.innerHTML='';for(var i=0;i<3;i++){var sp=document.createElement('span');sp.textContent='⭐';sp.style.animationDelay=i*.4+'s';if(i>=st)sp.className='off';s.appendChild(sp)}
-  s.setAttribute('aria-label',st+' out of 3 stars');setTimeout(function(){beep(700+st*150,.25)},st*400);
-  $('#sum').textContent='🪙 +'+(S.score+st*5*(S.lv+1)+(m.kind==='boss'&&!S.fail?50:0))+' coins · first-try '+S.ok+' of '+S.list.length+(S.fail?' · out of hearts':'');
+  var m=S.curM,st=S.fail?1:S.mist<=1?3:S.mist<=3?2:1,r0=rank(total()),bonus=0;
+  if(m.kind==='daily'){
+    if(!S.fail&&P.dailyDate!==todayKey()){P.dailyDate=todayKey();P.dailyStreak++;bonus=50}
+  }else{
+    if(!best[m.id]||st>best[m.id])best[m.id]=st;
+    if(m.kind==='boss'&&!S.fail){P.bossWins++;bonus=50}
+    if(S.lv===2&&!S.fail)P.hardWins++;
+  }
+  var earned=S.score+st*5*(S.lv+1)+bonus;
+  coins+=earned;save();
+  var s=$('#st3');s.innerHTML='';for(var i=0;i<3;i++){var sp=document.createElement('span');sp.textContent='⭐';sp.style.animationDelay=i*.35+'s';if(i>=st)sp.className='off';s.appendChild(sp)}
+  s.setAttribute('aria-label',st+' out of 3 stars');
+  setTimeout(function(){beep(700+st*150,.22);if(st>=2&&!S.fail)confetti()},st*350);
+  $('#sum').textContent='🪙 +'+earned+' coins · first-try '+S.ok+' of '+S.list.length+(S.fail?' · out of hearts':'');
   var r=rank(total());$('#rk2').textContent=r>r0?'🎉 New rank: '+RANKS[r][2]+' '+RANKS[r][1]+'!':'Rank: '+RANKS[r][2]+' '+RANKS[r][1]+' · ⭐ '+total();
-  show('done')}
+  show('done');
+}
+
 function tick(){var q=cur();S.left--;$('#live').textContent='⏱ '+S.left+'s';
-  if(S.left<=0){clearInterval(S.tm);if(S.locked)return;S.locked=true;S.mist++;S.streak=0;S.hp--;beep(220,.3);hud();
+  if(S.left<=0){clearInterval(S.tm);if(S.locked)return;S.locked=true;S.mist++;S.streak=0;S.hp--;beep(220,.3);buzz(60);hud();
     document.querySelectorAll('#opts .opt').forEach(function(o,k){o.disabled=true;if(k===q.a)o.classList.add('right')});
     var m=$('#msg');m.className='msg bad';m.textContent='Time’s up! '+q.why;
     if(S.hp<=0){S.fail=1;setTimeout(finish,1500)}else{var nx=$('#next');nx.textContent=S.i+1>=S.list.length?'See my stars':'Next';nx.classList.remove('hidden')}}}
+
 var DD=null,dropT=0;
 function drop(k){var q=cur();if(S.locked||q.fill==null||Date.now()-dropT<400)return;dropT=Date.now();k===q.fill?win(q):lose(q)}
 $('#vis').addEventListener('pointerdown',function(e){var c=e.target.closest('#chip');if(!c||S.locked)return;e.preventDefault();DD={c:c,ox:e.clientX,oy:e.clientY};c.style.transition='none';try{c.setPointerCapture(e.pointerId)}catch(x){}});
 window.addEventListener('pointermove',function(e){if(DD)DD.c.style.transform='translate('+(e.clientX-DD.ox)+'px,'+(e.clientY-DD.oy)+'px) scale(1.15)'});
 window.addEventListener('pointerup',function(e){if(!DD)return;var c=DD.c;DD=null;c.style.transition='transform .25s';c.style.transform='';var el=document.elementFromPoint(e.clientX,e.clientY),sl=el&&el.closest('.slot[data-s]');if(sl)drop(+sl.dataset.s)});
 $('#vis').addEventListener('click',function(e){var sl=e.target.closest('.slot[data-s]');if(sl)drop(+sl.dataset.s)});
+
+/* ---------- bilingual EN/HI ---------- */
 var lang='en';try{lang=localStorage.getItem('cg-lang')||'en'}catch(e){}
-var HI={"Mission Board": "मिशन बोर्ड", "Computer adventures for curious minds": "जिज्ञासु दिमागों के लिए कंप्यूटर एडवेंचर", "▶ Start": "▶ शुरू करें", "🚀 Launch": "🚀 शुरू करो", "Back to board": "बोर्ड पर वापस", "‹ Board": "‹ बोर्ड", "Check": "जाँचें", "Next": "आगे", "See my stars": "मेरे सितारे देखें", "Mission complete!": "मिशन पूरा!", "Play again": "फिर खेलें", "Mission board": "मिशन बोर्ड", "Ages 5+": "उम्र 5+", "Ages 8+": "उम्र 8+", "Students": "छात्र", "All ages": "सभी उम्र", "Challenge": "चुनौती", "🌱 Easy ×1": "🌱 आसान ×1", "🔥 Medium ×2": "🔥 मध्यम ×2", "💀 Hard ×3": "💀 कठिन ×3", "Boss HP": "बॉस HP", "Not quite. Try again!": "सही नहीं। फिर कोशिश करो!", "Which kind of device is this?": "यह कौन-सा डिवाइस है?", "Drag to spin it. What is this part?": "घुमाकर देखो। यह कौन-सा पार्ट है?", "Drag the part into the right slot (or tap the slot).": "पार्ट को सही स्लॉट में खींचो (या स्लॉट पर टैप करो)।", "Input": "इनपुट", "Output": "आउटपुट", "Storage": "स्टोरेज", "Processing": "प्रोसेसिंग", "Device Dock": "डिवाइस डॉक", "Parts Planet": "पार्ट्स ग्रह", "Time Machine": "टाइम मशीन", "Print Station": "प्रिंट स्टेशन", "Memory Vault": "मेमोरी वॉल्ट", "Binary Bulbs": "बाइनरी बल्ब", "Logic Gate Lab": "लॉजिक गेट लैब", "ASCII Decoder": "ASCII डिकोडर", "Net Nexus": "नेट नेक्सस", "Web World": "वेब वर्ल्ड", "Data Dungeon": "डेटा डंजन", "OS Engine": "OS इंजन", "DB Vault": "DB वॉल्ट", "Circuit City": "सर्किट सिटी", "3D Parts Lab": "3D पार्ट्स लैब", "Build the PC": "पीसी बनाओ", "Boss Battle": "बॉस बैटल"};
-Object.assign(HI,{"Keyboard": "कीबोर्ड", "Mouse": "माउस", "Microphone": "माइक्रोफ़ोन", "Webcam": "वेबकैम", "Joystick": "जॉयस्टिक", "Scanner": "स्कैनर", "Monitor": "मॉनिटर", "Printer": "प्रिंटर", "Speaker": "स्पीकर", "Headphones": "हेडफोन", "Projector": "प्रोजेक्टर", "Hard disk": "हार्ड डिस्क", "CD or DVD": "सीडी या डीवीडी", "Pen drive": "पेन ड्राइव", "CD": "सीडी", "Cache": "कैश", "Motherboard": "मदरबोर्ड", "Software": "सॉफ्टवेयर", "Hardware": "हार्डवेयर", "Cables": "केबल", "Ports": "पोर्ट", "Cargo is arriving! Send each device to the right bay.": "सामान आ रहा है! हर डिवाइस को सही बे में भेजो।", "Explore inside the computer and meet its parts.": "कंप्यूटर के अंदर घूमो और उसके पार्ट्स से मिलो।", "Which part is the brain of the computer?": "कंप्यूटर का दिमाग कौन-सा पार्ट है?", "The CPU (Central Processing Unit) runs every instruction.": "CPU (सेंट्रल प्रोसेसिंग यूनिट) हर निर्देश को चलाता है।", "Which memory is cleared when the power goes off?": "बिजली बंद होने पर कौन-सी मेमोरी मिट जाती है?", "RAM is temporary working memory.": "RAM अस्थायी वर्किंग मेमोरी है।", "Which part keeps files even when switched off?": "बंद करने पर भी कौन-सा पार्ट फाइलें सुरक्षित रखता है?", "The hard disk is permanent storage.": "हार्ड डिस्क स्थायी स्टोरेज है।", "Which part holds all the other parts together?": "कौन-सा पार्ट बाकी सभी पार्ट्स को जोड़ता है?", "The motherboard is the main circuit board.": "मदरबोर्ड मुख्य सर्किट बोर्ड है।", "Which part draws games and videos quickly?": "कौन-सा पार्ट गेम और वीडियो तेज़ी से बनाता है?", "The GPU (graphics card) draws pictures very fast.": "GPU (ग्राफिक्स कार्ड) तस्वीरें बहुत तेज़ी से बनाता है।", "Windows, Android and games are called...": "विंडोज़, एंड्रॉयड और गेम को क्या कहते हैं?", "Software is programs you cannot touch. Hardware is what you can touch.": "सॉफ्टवेयर वे प्रोग्राम हैं जिन्हें छू नहीं सकते। हार्डवेयर वह है जिसे छू सकते हैं।"});
-var CWH={"sends information into the computer.": "कंप्यूटर में जानकारी भेजता है।", "shows or gives out the results.": "नतीजे दिखाता या बाहर देता है।", "keeps your data saved for later.": "आपका डेटा बाद के लिए सुरक्षित रखता है।", "does the thinking and processing.": "सोचने और प्रोसेस करने का काम करता है।"};
-Object.assign(HI,{"The printers are jammed! Identify each type to fix them.": "प्रिंटर जाम हैं! ठीक करने के लिए हर प्रकार पहचानो।", "Which printer sprays tiny drops of liquid ink?": "कौन-सा प्रिंटर तरल स्याही की छोटी बूँदें छिड़कता है?", "Inkjet": "इंकजेट", "Laser": "लेज़र", "Dot matrix": "डॉट मैट्रिक्स", "Thermal": "थर्मल", "Plotter": "प्लॉटर", "3D printer": "3D प्रिंटर", "Thermal printer": "थर्मल प्रिंटर", "Inkjet printers fire ink droplets onto paper.": "इंकजेट प्रिंटर कागज़ पर स्याही की बूँदें डालते हैं।", "Which printer uses toner powder and a laser?": "कौन-सा प्रिंटर टोनर पाउडर और लेज़र इस्तेमाल करता है?", "Laser printers are fast and sharp for text.": "लेज़र प्रिंटर तेज़ होते हैं और टेक्स्ट साफ़ छापते हैं।", "Which printer hits an ink ribbon with pins?": "कौन-सा प्रिंटर पिनों से इंक रिबन पर चोट करता है?", "Dot matrix is an impact printer and can make carbon copies.": "डॉट मैट्रिक्स इम्पैक्ट प्रिंटर है और कार्बन कॉपी बना सकता है।", "Shop receipts are often printed by a...": "दुकान की रसीदें अक्सर किससे छपती हैं?", "Thermal printers use heat on special paper, with no ink.": "थर्मल प्रिंटर खास कागज़ पर गर्मी से छापते हैं, स्याही नहीं लगती।", "Which printer builds objects layer by layer?": "कौन-सा प्रिंटर चीज़ें परत-दर-परत बनाता है?", "3D printers melt plastic and stack thin layers.": "3D प्रिंटर प्लास्टिक पिघलाकर पतली परतें जमाते हैं।", "Which device prints large building plans?": "कौन-सा डिवाइस इमारतों के बड़े नक्शे छापता है?", "Plotters draw big, detailed lines.": "प्लॉटर बड़ी और बारीक रेखाएँ खींचते हैं।", "Open the vault by solving its memory and storage riddles.": "मेमोरी और स्टोरेज की पहेलियाँ सुलझाकर वॉल्ट खोलो।", "How many bits make one byte?": "कितने बिट मिलकर एक बाइट बनाते हैं?", "1 byte = 8 bits.": "1 बाइट = 8 बिट।", "The smallest unit of data is the...": "डेटा की सबसे छोटी इकाई क्या है?", "Bit": "बिट", "Byte": "बाइट", "Kilobyte": "किलोबाइट", "Megabyte": "मेगाबाइट", "Gigabyte": "गीगाबाइट", "A bit is a single 0 or 1.": "बिट सिर्फ़ एक 0 या 1 होता है।", "Which is the largest unit?": "सबसे बड़ी इकाई कौन-सी है?", "The order is KB, MB, GB, TB. Each is about 1,000 times bigger.": "क्रम है KB, MB, GB, TB। हर इकाई लगभग 1,000 गुना बड़ी होती है।", "Which memory is read-only and holds start-up instructions?": "कौन-सी मेमोरी सिर्फ़ पढ़ी जा सकती है और स्टार्ट-अप निर्देश रखती है?", "ROM keeps its data without power.": "ROM बिना बिजली के भी डेटा रखती है।", "Which memory is the fastest?": "कौन-सी मेमोरी सबसे तेज़ है?", "DVD": "डीवीडी", "Cache sits closest to the CPU.": "कैश CPU के सबसे पास रहती है।", "What does RAM stand for?": "RAM का पूरा नाम क्या है?", "Random Access Memory": "रैंडम एक्सेस मेमोरी", "Read And Move": "रीड एंड मूव", "Rapid Auto Memory": "रैपिड ऑटो मेमोरी", "Run Any Machine": "रन एनी मशीन", "RAM lets the computer reach any data quickly.": "RAM कंप्यूटर को किसी भी डेटा तक तुरंत पहुँचने देती है।", "Travel through time and meet every generation of computers.": "समय में सफ़र करो और कंप्यूटर की हर पीढ़ी से मिलो।", "First generation computers (1940–56) used...": "पहली पीढ़ी के कंप्यूटर (1940–56) क्या इस्तेमाल करते थे?", "Vacuum tubes": "वैक्यूम ट्यूब", "Vacuum tube": "वैक्यूम ट्यूब", "Transistors": "ट्रांज़िस्टर", "Microprocessors": "माइक्रोप्रोसेसर", "Touch screens": "टच स्क्रीन", "Big, hot machines like ENIAC used vacuum tubes.": "ENIAC जैसी बड़ी, गर्म मशीनें वैक्यूम ट्यूब इस्तेमाल करती थीं।", "Second generation computers (1956–63) used...": "दूसरी पीढ़ी के कंप्यूटर (1956–63) क्या इस्तेमाल करते थे?", "ICs": "IC", "AI chips": "AI चिप", "Transistors made computers smaller and cooler.": "ट्रांज़िस्टर ने कंप्यूटर छोटे और कम गर्म बनाए।", "Third generation computers (1964–71) used...": "तीसरी पीढ़ी के कंप्यूटर (1964–71) क्या इस्तेमाल करते थे?", "Integrated circuits": "इंटीग्रेटेड सर्किट (IC)", "Transistors only": "सिर्फ़ ट्रांज़िस्टर", "Quantum chips": "क्वांटम चिप", "Many transistors were packed on one small chip.": "कई ट्रांज़िस्टर एक छोटी चिप में समा गए।", "What started the fourth generation in 1971?": "1971 में चौथी पीढ़ी किससे शुरू हुई?", "Microprocessor": "माइक्रोप्रोसेसर", "Punch card": "पंच कार्ड", "Abacus": "अबैकस", "A whole CPU on one chip led to the personal computer.": "एक चिप पर पूरा CPU आने से पर्सनल कंप्यूटर बना।", "Fifth generation computers focus on...": "पाँचवीं पीढ़ी के कंप्यूटर किस पर ध्यान देते हैं?", "Artificial intelligence": "आर्टिफिशियल इंटेलिजेंस (AI)", "Gears": "गियर", "Present and future: AI, learning and speech.": "वर्तमान और भविष्य: AI, सीखना और बोलना।", "Which is the correct order, oldest first?": "सबसे पुराने से नया, सही क्रम कौन-सा है?", "Vacuum tube, transistor, IC, microprocessor": "वैक्यूम ट्यूब, ट्रांज़िस्टर, IC, माइक्रोप्रोसेसर", "IC, transistor, vacuum tube, microprocessor": "IC, ट्रांज़िस्टर, वैक्यूम ट्यूब, माइक्रोप्रोसेसर", "Microprocessor, IC, transistor, vacuum tube": "माइक्रोप्रोसेसर, IC, ट्रांज़िस्टर, वैक्यूम ट्यूब", "Transistor, vacuum tube, microprocessor, IC": "ट्रांज़िस्टर, वैक्यूम ट्यूब, माइक्रोप्रोसेसर, IC", "Each generation was smaller, faster and cheaper.": "हर पीढ़ी छोटी, तेज़ और सस्ती होती गई।"});
-Object.assign(HI,{"Connect the cities! Master topologies, OSI and TCP/IP.": "शहरों को जोड़ो! टोपोलॉजी, OSI और TCP/IP में महारत हासिल करो।", "In which topology is every device linked to one central switch?": "किस टोपोलॉजी में हर डिवाइस एक केंद्रीय स्विच से जुड़ा होता है?", "Star": "स्टार", "Bus": "बस", "Ring": "रिंग", "Mesh": "मेश", "In a star, one broken cable cuts off only that device.": "स्टार में एक केबल टूटने पर सिर्फ़ वही डिवाइस कटता है।", "How many layers does the OSI model have?": "OSI मॉडल में कितनी लेयर होती हैं?", "Physical, Data Link, Network, Transport, Session, Presentation, Application.": "फिज़िकल, डेटा लिंक, नेटवर्क, ट्रांसपोर्ट, सेशन, प्रेज़ेंटेशन, एप्लिकेशन।", "Which OSI layer routes packets using IP addresses?": "कौन-सी OSI लेयर IP पतों से पैकेट रूट करती है?", "Network": "नेटवर्क", "Physical": "फिज़िकल", "Session": "सेशन", "Application": "एप्लिकेशन", "The Network layer (Layer 3) does IP routing.": "नेटवर्क लेयर (लेयर 3) IP रूटिंग करती है।", "How many layers does the TCP/IP model have?": "TCP/IP मॉडल में कितनी लेयर होती हैं?", "Link, Internet, Transport and Application.": "लिंक, इंटरनेट, ट्रांसपोर्ट और एप्लिकेशन।", "Which protocol gives reliable, ordered delivery?": "कौन-सा प्रोटोकॉल भरोसेमंद और क्रम से डिलीवरी देता है?", "TCP checks and resends lost data. UDP is faster but unreliable.": "TCP जाँचता है और खोया डेटा दोबारा भेजता है। UDP तेज़ है पर भरोसेमंद नहीं।", "Explore stacks, queues, trees and graphs.": "स्टैक, क्यू, ट्री और ग्राफ़ की दुनिया खोजो।", "Which structure follows Last In, First Out?": "कौन-सा स्ट्रक्चर “लास्ट इन, फ़र्स्ट आउट” चलता है?", "Stack": "स्टैक", "Queue": "क्यू", "Tree": "ट्री", "Graph": "ग्राफ़", "Heap": "हीप", "Array": "ऐरे", "Like a pile of plates: the last one placed is taken first.": "प्लेटों के ढेर जैसा: जो आख़िर में रखी, वही पहले उठती है।", "Which structure follows First In, First Out?": "कौन-सा स्ट्रक्चर “फ़र्स्ट इन, फ़र्स्ट आउट” चलता है?", "Like a line at a ticket counter.": "टिकट काउंटर की लाइन जैसा।", "The top node of a tree is called the...": "ट्री के सबसे ऊपर वाले नोड को क्या कहते हैं?", "Root": "रूट", "Leaf": "लीफ़", "Edge": "एज", "Branch": "ब्रांच", "The root has no parent. Leaves have no children.": "रूट का कोई पैरेंट नहीं होता। लीफ़ का कोई चाइल्ड नहीं होता।", "A graph is made of...": "ग्राफ़ किससे बना होता है?", "Nodes and edges": "नोड और एज", "Rows and columns": "पंक्तियाँ और कॉलम", "Keys only": "सिर्फ़ की", "Bits only": "सिर्फ़ बिट", "Maps and social networks are graphs.": "नक्शे और सोशल नेटवर्क ग्राफ़ हैं।", "A binary tree node has at most how many children?": "बाइनरी ट्री के नोड के ज़्यादा से ज़्यादा कितने चाइल्ड होते हैं?", "Binary means two: left and right.": "बाइनरी यानी दो: बायाँ और दायाँ।", "Unlock the vault with DBMS and SQL.": "DBMS और SQL से वॉल्ट खोलो।", "What does DBMS stand for?": "DBMS का पूरा नाम क्या है?", "Database Management System": "डेटाबेस मैनेजमेंट सिस्टम", "Data Base Memory Store": "डेटा बेस मेमोरी स्टोर", "Digital Byte Machine Set": "डिजिटल बाइट मशीन सेट", "Disk Backup Main System": "डिस्क बैकअप मेन सिस्टम", "A DBMS stores, finds and protects data, like MySQL.": "DBMS डेटा रखता, ढूँढता और सुरक्षित करता है, जैसे MySQL।", "Which SQL command reads data from a table?": "कौन-सी SQL कमांड टेबल से डेटा पढ़ती है?", "SELECT * FROM students; fetches every row.": "SELECT * FROM students; हर रो (पंक्ति) निकालता है।", "Which SQL command adds a new row?": "कौन-सी SQL कमांड नई रो जोड़ती है?", "INSERT INTO adds a row to a table.": "INSERT INTO टेबल में नई रो जोड़ता है।", "A row in a table is also called a...": "टेबल की एक रो को और क्या कहते हैं?", "Record": "रिकॉर्ड", "Field": "फ़ील्ड", "Key": "की", "Index": "इंडेक्स", "A column is a field. A row is a record.": "कॉलम फ़ील्ड है। रो रिकॉर्ड है।", "A primary key must be...": "प्राइमरी की कैसी होनी चाहिए?", "Unique for each row": "हर रो के लिए अलग (यूनीक)", "Empty": "खाली", "Repeated": "दोहराई हुई", "Always text": "हमेशा टेक्स्ट", "It identifies each row exactly once.": "यह हर रो को ठीक एक बार पहचानती है।", "Wire up combinational and sequential circuits and embedded systems.": "कॉम्बिनेशनल और सीक्वेंशियल सर्किट तथा एम्बेडेड सिस्टम जोड़ो।", "A combinational circuit output depends on...": "कॉम्बिनेशनल सर्किट का आउटपुट किस पर निर्भर करता है?", "Only current inputs": "सिर्फ़ मौजूदा इनपुट", "Past inputs too": "पिछले इनपुट भी", "Time only": "सिर्फ़ समय", "Stored memory": "स्टोर की गई मेमोरी", "Adders and multiplexers are combinational.": "एडर और मल्टीप्लेक्सर कॉम्बिनेशनल होते हैं।", "Which kind of circuit has memory?": "किस तरह के सर्किट में मेमोरी होती है?", "Sequential": "सीक्वेंशियल", "Combinational": "कॉम्बिनेशनल", "Half adder": "हाफ़ एडर", "Multiplexer": "मल्टीप्लेक्सर", "Sequential circuits, like flip-flops, remember past states.": "फ़्लिप-फ़्लॉप जैसे सीक्वेंशियल सर्किट पिछली स्थिति याद रखते हैं।", "How many bits does one flip-flop store?": "एक फ़्लिप-फ़्लॉप कितने बिट स्टोर करता है?", "One flip-flop holds a single 0 or 1.": "एक फ़्लिप-फ़्लॉप सिर्फ़ एक 0 या 1 रखता है।", "A half adder adds...": "हाफ़ एडर क्या जोड़ता है?", "Two single bits": "दो सिंगल बिट", "Two bytes": "दो बाइट", "Three bits": "तीन बिट", "Two words": "दो वर्ड", "It gives a Sum and a Carry.": "यह सम और कैरी देता है।", "An embedded system is...": "एम्बेडेड सिस्टम क्या है?", "A computer inside a device": "किसी डिवाइस के अंदर लगा कंप्यूटर", "A giant server": "विशाल सर्वर", "A website": "वेबसाइट", "A printer driver": "प्रिंटर ड्राइवर", "Washing machines and smart watches use embedded systems.": "वॉशिंग मशीन और स्मार्ट वॉच में एम्बेडेड सिस्टम होते हैं।"});
-Object.assign(HI,{"Surf the web and learn how the internet and multimedia work.": "वेब पर घूमो और जानो कि इंटरनेट और मल्टीमीडिया कैसे काम करते हैं।", "What does URL stand for?": "URL का पूरा नाम क्या है?", "Uniform Resource Locator": "यूनिफ़ॉर्म रिसोर्स लोकेटर", "Universal Run Link": "यूनिवर्सल रन लिंक", "Unit Resource Line": "यूनिट रिसोर्स लाइन", "User Route Label": "यूज़र रूट लेबल", "A URL is the address of a web page.": "URL किसी वेब पेज का पता होता है।", "Which language builds the structure of web pages?": "कौन-सी भाषा वेब पेज का ढाँचा बनाती है?", "HTML marks up headings, images and links.": "HTML हेडिंग, इमेज और लिंक का ढाँचा तय करती है।", "What does a web browser do?": "वेब ब्राउज़र क्या करता है?", "Opens and shows web pages": "वेब पेज खोलकर दिखाता है", "Prints pages": "पेज प्रिंट करता है", "Stores RAM": "RAM स्टोर करता है", "Cools the CPU": "CPU को ठंडा रखता है", "Chrome, Firefox and Safari are browsers.": "Chrome, Firefox और Safari ब्राउज़र हैं।", "Which file type is a compressed photo format?": "कौन-सा फ़ाइल प्रकार संपीड़ित फ़ोटो फ़ॉर्मेट है?", "JPEG shrinks photos. PNG keeps transparency.": "JPEG फ़ोटो को छोटा करता है। PNG पारदर्शिता रखता है।", "Multimedia combines...": "मल्टीमीडिया किसे मिलाता है?", "Text, images, audio and video": "टेक्स्ट, इमेज, ऑडियो और वीडियो", "Only text": "सिर्फ़ टेक्स्ट", "Only cables": "सिर्फ़ केबल", "Only numbers": "सिर्फ़ संख्याएँ", "It mixes several kinds of media.": "यह कई तरह के मीडिया को मिलाता है।", "Look under the hood: operating systems and computer organization.": "बोनट के नीचे झाँको: ऑपरेटिंग सिस्टम और कंप्यूटर संगठन।", "What is the main job of an operating system?": "ऑपरेटिंग सिस्टम का मुख्य काम क्या है?", "Manage hardware and programs": "हार्डवेयर और प्रोग्राम संभालना", "Print pages": "पेज प्रिंट करना", "Browse websites": "वेबसाइट देखना", "Make coffee": "कॉफ़ी बनाना", "Windows, Linux and Android are operating systems.": "Windows, Linux और Android ऑपरेटिंग सिस्टम हैं।", "Which is NOT an operating system?": "इनमें से कौन ऑपरेटिंग सिस्टम नहीं है?", "Chrome is a browser, an application program.": "Chrome ब्राउज़र है, यानी एप्लिकेशन प्रोग्राम।", "What is a process?": "प्रोसेस क्या है?", "A program that is running": "चलता हुआ प्रोग्राम", "A cable": "एक केबल", "A file on disk": "डिस्क पर रखी फ़ाइल", "A kind of RAM": "RAM का एक प्रकार", "A process is a program in execution.": "प्रोसेस वह प्रोग्राम है जो चल रहा है।", "Which CPU unit does arithmetic and logic?": "CPU की कौन-सी यूनिट गणित और लॉजिक करती है?", "The ALU adds, compares and does logic.": "ALU जोड़ती है, तुलना करती है और लॉजिक करती है।", "The CPU repeats which cycle?": "CPU कौन-सा चक्र दोहराता है?", "Fetch, decode, execute": "फ़ेच, डिकोड, एक्ज़िक्यूट", "Print, scan, save": "प्रिंट, स्कैन, सेव", "Read, boot, shut": "रीड, बूट, शट", "Send, wait, drop": "सेंड, वेट, ड्रॉप", "It fetches an instruction, decodes it, then runs it.": "यह निर्देश लाता है, समझता है, फिर चलाता है।", "Computers speak in 1s and 0s. Light the bulbs to talk back!": "कंप्यूटर 1 और 0 में बोलते हैं। बल्ब जलाकर जवाब दो!", "Tap the bulbs to make this number.": "यह संख्या बनाने के लिए बल्बों पर टैप करो।", "What number do the bulbs show?": "बल्ब कौन-सी संख्या दिखा रहे हैं?", "Too big. Switch a bulb off.": "बहुत बड़ी। एक बल्ब बंद करो।", "Too small. Switch a bulb on.": "बहुत छोटी। एक बल्ब चालू करो।", "Gates decide who may pass. Set the switches to light the bulb.": "गेट तय करते हैं कौन गुज़रेगा। बल्ब जलाने के लिए स्विच सेट करो।", "Will the bulb be ON or OFF?": "बल्ब जलेगा या बुझेगा?", "OFF (0)": "बंद (0)", "ON (1)": "चालू (1)", "AND needs every input ON.": "AND को हर इनपुट ON चाहिए।", "OR needs at least one input ON.": "OR को कम से कम एक इनपुट ON चाहिए।", "NOT flips the input.": "NOT इनपुट को उलट देता है।", "NAND is AND flipped.": "NAND यानी उलटा AND।", "NOR is OR flipped.": "NOR यानी उलटा OR।", "XOR is ON when the inputs are different.": "XOR तब ON होता है जब इनपुट अलग-अलग हों।", "Every letter has a secret number. Crack the codes!": "हर अक्षर का एक गुप्त नंबर होता है। कोड तोड़ो!", "What is its ASCII code?": "इसका ASCII कोड क्या है?", "Which character has this ASCII code?": "इस ASCII कोड वाला अक्षर कौन-सा है?", "Decode this secret word:": "यह गुप्त शब्द डिकोड करो:", "Tip: A = 65 · a = 97 · 0 = 48": "टिप: A = 65 · a = 97 · 0 = 48", "Spin real 3D parts with your finger and name every one!": "उँगली से असली 3D पार्ट्स घुमाओ और हर एक का नाम बताओ!", "Graphics card": "ग्राफ़िक्स कार्ड", "Cooling fan": "कूलिंग फ़ैन", "Router": "राउटर", "The CPU is the brain of the computer. It runs every instruction.": "CPU कंप्यूटर का दिमाग है। यह हर निर्देश चलाता है।", "RAM is short-term memory. It forgets everything when the power goes off.": "RAM अल्पकालिक मेमोरी है। बिजली जाते ही सब भूल जाती है।", "The graphics card (GPU) draws pictures, games and videos very fast.": "ग्राफ़िक्स कार्ड (GPU) तस्वीरें, गेम और वीडियो बहुत तेज़ी से बनाता है।", "The hard disk stores your files, even when the computer is switched off.": "हार्ड डिस्क आपकी फ़ाइलें रखती है, कंप्यूटर बंद होने पर भी।", "The fan blows hot air away so the CPU does not overheat.": "पंखा गर्म हवा हटाता है ताकि CPU ज़्यादा गर्म न हो।", "The monitor is an output device. It shows pictures and text.": "मॉनिटर आउटपुट डिवाइस है। यह तस्वीरें और टेक्स्ट दिखाता है।", "The keyboard is an input device. You type letters and numbers with it.": "कीबोर्ड इनपुट डिवाइस है। इससे अक्षर और संख्याएँ टाइप करते हैं।", "The mouse is an input device. It moves the pointer on the screen.": "माउस इनपुट डिवाइस है। यह स्क्रीन पर पॉइंटर चलाता है।", "The motherboard is the main board. Every other part plugs into it.": "मदरबोर्ड मुख्य बोर्ड है। बाकी हर पार्ट इसी में लगता है।", "An SSD stores files on chips with no moving parts, so it is fast and quiet.": "SSD फ़ाइलें चिप्स पर रखता है, इसमें कोई हिलने वाला पुर्ज़ा नहीं, इसलिए तेज़ और शांत है।", "The router shares the internet with every device in your home.": "राउटर घर के हर डिवाइस को इंटरनेट बाँटता है।", "A pen drive is small portable storage you plug into a USB port.": "पेन ड्राइव छोटा पोर्टेबल स्टोरेज है जिसे USB पोर्ट में लगाते हैं।", "Install every part into the right slot and build a working PC!": "हर पार्ट को सही स्लॉट में लगाओ और चालू पीसी बनाओ!", "CPU socket": "CPU सॉकेट", "RAM slot": "RAM स्लॉट", "PCIe slot": "PCIe स्लॉट", "Storage bay": "स्टोरेज बे", "Fan header": "फ़ैन हेडर", "Power connector": "पावर कनेक्टर", "🎮 Graphics card": "🎮 ग्राफ़िक्स कार्ड", "💽 SSD or hard disk": "💽 SSD या हार्ड डिस्क", "🌀 Cooling fan": "🌀 कूलिंग फ़ैन", "🔌 Power cable": "🔌 पावर केबल", "The CPU sits in the CPU socket on the motherboard.": "CPU, मदरबोर्ड के CPU सॉकेट में बैठता है।", "RAM sticks click into the RAM slots.": "RAM स्टिक RAM स्लॉट में क्लिक करके लगती हैं।", "The graphics card plugs into the PCIe slot.": "ग्राफ़िक्स कार्ड PCIe स्लॉट में लगता है।", "Drives sit in the storage bay and connect with cables.": "ड्राइव स्टोरेज बे में रहती हैं और केबल से जुड़ती हैं।", "The fan plugs into the fan header to get power.": "पंखा फ़ैन हेडर में लगकर बिजली पाता है।", "The power connector feeds electricity to the board.": "पावर कनेक्टर बोर्ड को बिजली देता है।", "The Bug Boss attacks with questions from every mission. Defeat it for 50 bonus coins!": "बग बॉस हर मिशन के सवालों से हमला करता है। इसे हराओ और 50 बोनस सिक्के पाओ!", "Out of hearts! Mission failed.": "जीवन खत्म! मिशन असफल।", "Top rank reached!": "सर्वोच्च रैंक मिल गई!", "🔒 Needs 6 ⭐": "🔒 6 ⭐ चाहिए"});
-Object.assign(HI,{"Punch cards": "पंच कार्ड", "3D needs the internet to load.": "3D लोड करने के लिए इंटरनेट चाहिए।", "OUT": "आउटपुट"});
+var HI={"Mission Board":"मिशन बोर्ड","Computer adventures for curious minds":"जिज्ञासु दिमागों के लिए कंप्यूटर एडवेंचर","▶ Start":"▶ शुरू करें","🚀 Launch":"🚀 शुरू करो","Back to board":"बोर्ड पर वापस","‹ Board":"‹ बोर्ड","Check":"जाँचें","Next":"आगे","See my stars":"मेरे सितारे देखें","Mission complete!":"मिशन पूरा!","Play again":"फिर खेलें","Mission board":"मिशन बोर्ड","Ages 5+":"उम्र 5+","Ages 8+":"उम्र 8+","Students":"छात्र","All ages":"सभी उम्र","Challenge":"चुनौती","🌱 Easy ×1":"🌱 आसान ×1","🔥 Medium ×2":"🔥 मध्यम ×2","💀 Hard ×3":"💀 कठिन ×3","Boss HP":"बॉस HP","Not quite. Try again!":"सही नहीं। फिर कोशिश करो!","Which kind of device is this?":"यह कौन-सा डिवाइस है?","Drag to spin it. What is this part?":"घुमाकर देखो। यह कौन-सा पार्ट है?","Drag the part into the right slot (or tap the slot).":"पार्ट को सही स्लॉट में खींचो (या स्लॉट पर टैप करो)।","Input":"इनपुट","Output":"आउटपुट","Storage":"स्टोरेज","Processing":"प्रोसेसिंग","Device Dock":"डिवाइस डॉक","Parts Planet":"पार्ट्स ग्रह","Time Machine":"टाइम मशीन","Print Station":"प्रिंट स्टेशन","Memory Vault":"मेमोरी वॉल्ट","Binary Bulbs":"बाइनरी बल्ब","Logic Gate Lab":"लॉजिक गेट लैब","ASCII Decoder":"ASCII डिकोडर","Net Nexus":"नेट नेक्सस","Web World":"वेब वर्ल्ड","Data Dungeon":"डेटा डंजन","OS Engine":"OS इंजन","DB Vault":"DB वॉल्ट","Circuit City":"सर्किट सिटी","3D Parts Lab":"3D पार्ट्स लैब","Build the PC":"पीसी बनाओ","Boss Battle":"बॉस बैटल",
+"Daily":"डेली","Shop":"दुकान","Badges":"बैज","Codex":"कोडेक्स","Cosmic Shop":"कॉस्मिक शॉप","Trophy Room":"ट्रॉफी रूम","Study Codex":"स्टडी कोडेक्स","All":"सभी","🎮 Interactive":"🎮 इंटरैक्टिव","🌱 Ages 5+":"🌱 उम्र 5+","🎓 Students":"🎓 छात्र","Power-Ups":"पावर-अप्स","Galaxy Themes":"गैलेक्सी थीम्स","Pilot Avatars":"पायलट अवतार","Equipped":"लगा हुआ","Equip":"लगाएँ","Daily Orbit":"डेली ऑर्बिट","2× Coins":"2× सिक्के","A fresh 5-question timed mix every day. Complete it to build your streak and win 50 bonus coins!":"हर दिन 5 सवालों की नई चुनौती। स्ट्रीक बनाओ और 50 बोनस सिक्के जीतो!","🛡️ Shield blocked the mistake! Try again.":"🛡️ शील्ड ने गलती रोक ली! फिर कोशिश करो।","First Launch":"पहली उड़ान","Complete your first mission":"अपना पहला मिशन पूरा करो","Streak Master":"स्ट्रीक मास्टर","Get a 5-answer streak":"लगातार 5 सही जवाब दो","Master Builder":"मास्टर बिल्डर","Earn 3 stars in Build the PC":"पीसी बनाओ में 3 सितारे पाओ","3D Explorer":"3D खोजकर्ता","Complete the 3D Parts Lab":"3D पार्ट्स लैब पूरा करो","Star Collector":"स्टार कलेक्टर","Collect 20 total stars":"कुल 20 सितारे जमा करो","Boss Slayer":"बॉस विजेता","Defeat the Bug Boss":"बग बॉस को हराओ","Hardcore Hero":"हार्डकोर हीरो","Win any mission on Hard":"कठिन स्तर पर कोई मिशन जीतो","Orbit Regular":"नियमित यात्री","Reach a 3-day Daily streak":"3 दिन की डेली स्ट्रीक बनाओ","💡 Live Binary Converter":"💡 लाइव बाइनरी कन्वर्टर","Tap the 4 bulbs to see how binary makes numbers!":"जानने के लिए 4 बल्बों पर टैप करो कि बाइनरी संख्याएँ कैसे बनती हैं!","🔀 Logic Gates Cheat Sheet":"🔀 लॉजिक गेट्स गाइड","💾 Memory Units (Smallest → Largest)":"💾 मेमोरी इकाइयाँ (छोटी → बड़ी)","🧠 Key Hardware & Acronyms":"🧠 मुख्य हार्डवेयर और नाम","Eliminate 2 wrong options or reveal a clue":"2 गलत विकल्प हटाओ या सुराग पाओ","Block 1 wrong answer & keep your streak":"1 गलत जवाब रोको और स्ट्रीक बचाओ","Add 15 extra seconds in timed rounds":"समय वाले राउंड में 15 सेकंड जोड़ो","Out of hearts! Mission failed.":"जीवन खत्म! मिशन असफल।","Top rank reached!":"सर्वोच्च रैंक मिल गई!","🔒 Needs 6 ⭐":"🔒 6 ⭐ चाहिए","OUT":"आउटपुट"};
+var CWH={"sends information into the computer.":"कंप्यूटर में जानकारी भेजता है।","shows or gives out the results.":"नतीजे दिखाता या बाहर देता है।","keeps your data saved for later.":"आपका डेटा बाद के लिए सुरक्षित रखता है।","does the thinking and processing.":"सोचने और प्रोसेस करने का काम करता है।"};
 var RK={Rookie:'नौसिखिया',Coder:'कोडर',Hacker:'हैकर',Legend:'लीजेंड'};
 function rkw(x){return x.replace(/Rookie|Coder|Hacker|Legend/g,function(w){return RK[w]})}
 function tin(k){var m;if(HI[k])return HI[k];
@@ -425,14 +718,12 @@ function tin(k){var m;if(HI[k])return HI[k];
   if(m=k.match(/^(\w+) gate$/))return m[1]+' गेट';
   if(m=k.match(/^Set the switches so the bulb is (ON|OFF)\.$/))return m[1]==='ON'?'स्विच ऐसे सेट करो कि बल्ब जल जाए।':'स्विच ऐसे सेट करो कि बल्ब बुझा रहे।';
   if(m=k.match(/^Output is (\d)\. (.+)$/))return 'आउटपुट '+m[1]+' है। '+(HI[m[2]]||m[2]);
-  if(m=k.match(/^(\w+) with (\d) inputs? works like this: (.+)$/))return m[1]+' ('+m[2]+' इनपुट) ऐसे काम करता है: '+(HI[m[3]]||m[3]);
-  if(m=k.match(/^“(.)” has ASCII code (\d+)\.$/))return '“'+m[1]+'” का ASCII कोड '+m[2]+' है।';
-  if(m=k.match(/^(\d+) is the code for “(.)”\.$/))return m[1]+', “'+m[2]+'” का कोड है।';
   if(m=k.match(/^(\d+) more stars to become (\w+)$/))return 'अगली रैंक '+RK[m[2]]+': '+m[1]+' और सितारे चाहिए';
-  if(m=k.match(/^(\S+) (Rookie|Coder|Hacker|Legend)$/))return m[1]+' '+RK[m[2]];
+  if(m=k.match(/^(.+) (Rookie|Coder|Hacker|Legend)$/))return m[1]+' '+RK[m[2]];
   if(m=k.match(/^Rank: (.+) · ⭐ (\d+)$/))return 'रैंक: '+rkw(m[1])+' · ⭐ '+m[2];
   if(m=k.match(/^🎉 New rank: (.+)!$/))return '🎉 नई रैंक: '+rkw(m[1])+'!';
   if(m=k.match(/^🪙 \+(\d+) coins · first-try (\d+) of (\d+)( · out of hearts)?$/))return '🪙 +'+m[1]+' सिक्के · पहली बार सही '+m[2]+' / '+m[3]+(m[4]?' · जीवन खत्म':'');
+  if(m=k.match(/^Claim \+(\d+)🪙$/))return 'पाएँ +'+m[1]+'🪙';
   if(m=k.match(/^Time’s up! (.+)$/)){var t=tin(m[1]);return t?'समय खत्म! '+t:null}
   return null}
 function tl(k){var h=tin(k);if(h)return h;if(k.indexOf('Correct! ')===0){var rest=k.slice(9);h=tin(rest);if(h)return 'सही! '+h;for(var c in CWH)if(rest.slice(-c.length)===c){var nm=rest.slice(0,-c.length-1);return 'सही! '+(HI[nm]||nm)+' '+CWH[c]}if(/^[A-Za-z0-9=,\s.+]+$/.test(rest))return 'सही! '+rest}return null}
@@ -440,11 +731,19 @@ function tr(){document.documentElement.lang=lang==='hi'?'hi':'en';document.query
   if(lang==='hi'){var h=tl(k);if(h&&cur!==h){el.dataset.en=k;el.dataset.hi=h;el.textContent=h}}else if(mine){el.textContent=el.dataset.en;delete el.dataset.hi}})}
 new MutationObserver(tr).observe($('.app'),{childList:true,subtree:true,characterData:true});
 $('#lng').onclick=function(){lang=lang==='hi'?'en':'hi';try{localStorage.setItem('cg-lang',lang)}catch(e){}$('#lng').textContent=lang==='hi'?'EN':'हिं';tr()};
-$('#lng').textContent=lang==='hi'?'EN':'हिं';tr();
-$('#go').onclick=function(){beep(520,.1);home()};
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+$('#lng').textContent=lang==='hi'?'EN':'हिं';
+$('#snd').textContent=muted?'🔇':'🔊';
+$('#snd').onclick=function(){muted=!muted;try{localStorage.setItem('cg-mute',muted?'1':'0')}catch(e){}$('#snd').textContent=muted?'🔇':'🔊';if(!muted)beep(600,.08)};
+tr();
+
+$('#go').onclick=function(){beep(520,.1);buzz(20);home()};
+$('#openDaily').onclick=function(){S.curM=DAILY_M;beep(620,.08);brief()};
+$('#openShop').onclick=function(){beep(560,.08);openShop()};
+$('#openBadges').onclick=function(){beep(560,.08);openBadges()};
+$('#openCodex').onclick=function(){beep(560,.08);openCodex()};
+$('#shopBack').onclick=$('#badBack').onclick=$('#codBack').onclick=$('#bback').onclick=$('#back').onclick=$('#menu2').onclick=home;
 $('#launch').onclick=start;$('#again').onclick=start;
-$('#bback').onclick=$('#back').onclick=$('#menu2').onclick=home;
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
 </body>
